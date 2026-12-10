@@ -88,10 +88,18 @@ begin
   if length(coalesce(p_notes,'')) > 500 then
     raise exception 'Order notes are too long.';
   end if;
-  if jsonb_typeof(p_items) <> 'array'
+  if jsonb_typeof(p_items) is distinct from 'array'
      or jsonb_array_length(p_items) < 1
      or jsonb_array_length(p_items) > 30 then
     raise exception 'Your cart is empty or contains too many different products.';
+  end if;
+  if exists (
+    select 1
+    from jsonb_array_elements(p_items) as entry(value)
+    group by entry.value->>'product_id'
+    having count(*) > 1
+  ) then
+    raise exception 'A product appears more than once in the cart. Please refresh your cart.';
   end if;
 
   -- Validate every product and calculate prices from the database, not the browser.
