@@ -150,7 +150,7 @@ async function verifyMallAdmin(){
  const {data:{session}}=await mallDb.auth.getSession();
  if(!session){mallAdmin=false;setAdminView(false);return;}
  const {data,error}=await mallDb.rpc('is_admin');
- if(error||data!==true){mallAdmin=false;await mallDb.auth.signOut();setAdminView(false);document.getElementById('adminLogin').insertAdjacentHTML('beforeend','<p class="muted">Is account ko admin permission nahi mili.</p>');return;}
+ if(error||data!==true){mallAdmin=false;setAdminView(false);if(!document.getElementById('adminPermissionMessage'))document.getElementById('adminLogin').insertAdjacentHTML('beforeend','<p id="adminPermissionMessage" class="muted">Is account ko admin permission nahi mili. Customer account active rahega.</p>');renderAdminProducts();return;}
  mallAdmin=true;setAdminView(true);document.getElementById('adminStatus').textContent='Admin signed in: '+session.user.email;renderAdminProducts();loadAdminOrders();
 }
 document.getElementById('loginForm').addEventListener('submit',async e=>{
