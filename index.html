@@ -71,7 +71,9 @@ renderProducts();renderCart();
 <script>
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
-const mallDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});\nconst customerDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-customer-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});\nconst adminDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const mallDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const customerDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-customer-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const adminDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let mallRatings={};
 let customerSession=null;
 function updateCustomerAccountUI(){const signed=!!customerSession;document.getElementById('customerAccountStatus').textContent=signed?'Signed in: '+(customerSession.user.email||''):'Not signed in. Verify your email to continue.';document.getElementById('customerSignOutBtn').classList.toggle('hidden',!signed);document.getElementById('customerOtpForm').classList.add('hidden');document.getElementById('addressBook').classList.toggle('hidden',!signed);document.getElementById('checkoutAddressPicker').classList.toggle('hidden',!signed);if(!signed){document.getElementById('savedAddressList').textContent='Sign in to manage saved addresses.';document.getElementById('checkoutSavedAddress').innerHTML='<option value="">Enter a new address</option>';}}
