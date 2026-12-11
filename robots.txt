@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /?admin=1
+
+Sitemap: https://aaryanmustafa180-debug.github.io/HADI-MALL/sitemap.xml
