@@ -141,7 +141,7 @@ const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
 const customerDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-customer-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const mallDb=customerDb;
-const adminDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const adminDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let mallRatings={};
 let customerSession=null;
 document.getElementById('googleCustomerLoginBtn').addEventListener('click',async()=>{const b=document.getElementById('googleCustomerLoginBtn');b.disabled=true;b.textContent='Google par ja rahe hain...';const {error}=await customerDb.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://aaryanmustafa180-debug.github.io/HADI-MALL/'}});if(error){document.getElementById('customerAccountStatus').textContent='Google login error: '+error.message;b.disabled=false;b.textContent='Continue with Google';}});
