@@ -1,3 +1,8 @@
+-- Sale-price support: order totals are always calculated on the server.
+alter table public.products add column if not exists sale_price numeric(12,2);
+alter table public.products drop constraint if exists products_sale_price_valid;
+alter table public.products add constraint products_sale_price_valid check (sale_price is null or (sale_price > 0 and sale_price < price));
+
 -- HADI MALL feature migration: customer email OTP, Pakistan address, manual delivery fee approval, homepage banner.
 -- Run this file in Supabase SQL Editor after the existing COD setup.
 -- Never place secret/service-role keys in the website.
@@ -100,7 +105,7 @@ begin
     v_product_id := (v_item->>'product_id')::bigint;
     v_quantity := (v_item->>'quantity')::integer;
     if v_quantity < 1 or v_quantity > 20 then raise exception 'Invalid product quantity.'; end if;
-    select p.name, p.price, p.stock into v_name, v_price, v_stock
+    select p.name, coalesce(p.sale_price,p.price), p.stock into v_name, v_price, v_stock
       from public.products p where p.id = v_product_id for update;
     if not found then raise exception 'A product in your cart is no longer available.'; end if;
     if coalesce(v_stock,0) < v_quantity then raise exception 'Not enough stock for %.', v_name; end if;
@@ -125,7 +130,7 @@ begin
   loop
     v_product_id := (v_item->>'product_id')::bigint;
     v_quantity := (v_item->>'quantity')::integer;
-    select p.name, p.price into v_name, v_price from public.products p where p.id = v_product_id;
+    select p.name, coalesce(p.sale_price,p.price) into v_name, v_price from public.products p where p.id = v_product_id;
     insert into public.mall_order_items(order_id, product_id, product_name, unit_price, quantity)
     values (v_order_id, v_product_id, v_name, v_price, v_quantity);
     update public.products set stock = stock - v_quantity where id = v_product_id;
