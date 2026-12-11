@@ -138,8 +138,8 @@ renderProducts();renderCart();
 <script>
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
-const mallDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 const customerDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-customer-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const mallDb=customerDb;
 const adminDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let mallRatings={};
 let customerSession=null;
