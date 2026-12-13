@@ -97,3 +97,6 @@ revoke all on function public.send_hadi_marketplace_chat_message(bigint,text,tex
 grant execute on function public.open_hadi_marketplace_chat(bigint,text,text,text) to anon,authenticated;
 grant execute on function public.get_hadi_marketplace_chat_messages(bigint,text) to anon,authenticated;
 grant execute on function public.send_hadi_marketplace_chat_message(bigint,text,text) to anon,authenticated;
+
+-- Refresh PostgREST so the RPC functions become visible immediately.
+notify pgrst, 'reload schema';
