@@ -183,11 +183,33 @@ input,select,textarea{min-width:0}
  .mall-toast{left:10px;right:10px;bottom:10px}
 }
 
+
+/* Responsive marketplace navigation */
+.mobile-menu-toggle{display:none;border:1px solid #315575;background:#102943;color:#fff;border-radius:10px;padding:9px 12px;font-weight:800}
+.mobile-market-nav{display:none}
+@media(max-width:850px){
+ header{z-index:30}
+ .nav{position:relative;justify-content:space-between}
+ .mobile-menu-toggle{display:inline-flex;align-items:center;gap:7px}
+ .navlinks{display:none;position:absolute;top:calc(100% + 8px);left:10px;right:10px;z-index:40;background:#091a2d;border:1px solid #315575;border-radius:15px;padding:12px;box-shadow:0 16px 38px #0009;flex-direction:column;align-items:stretch;gap:8px}
+ .navlinks.open{display:flex}
+ .navlinks>a,.navlinks>button,.navlinks>.products-nav-menu{display:flex!important;width:100%;min-height:44px;align-items:center;justify-content:center}
+ .navlinks>a{border:1px solid #294766;border-radius:10px;padding:10px;color:#eaf5ff}
+ .navlinks>.products-nav-menu{display:block!important}
+ .products-nav-menu summary{display:block;text-align:center;border:1px solid #294766;border-radius:10px}
+ .products-nav-dropdown{position:static;max-height:220px;margin-top:7px;width:100%;box-shadow:none}
+ .mobile-market-nav{position:fixed;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));left:0;right:0;bottom:0;z-index:15;padding:7px 4px calc(7px + env(safe-area-inset-bottom));background:#07111ff5;border-top:1px solid #315575;backdrop-filter:blur(14px)}
+ .mobile-market-nav button{min-width:0;border:0;background:transparent;color:#cfe7ff;display:grid;justify-items:center;align-content:center;gap:2px;padding:4px 1px;font-size:10px;font-weight:700}
+ .mobile-market-nav button span:first-child{font-size:18px;line-height:22px}
+ .mobile-market-nav button:active,.mobile-market-nav button:focus-visible{color:#35c6ff;background:#123455;border-radius:9px}
+ body{padding-bottom:76px}
+}
+@media(max-width:420px){.brand{font-size:18px}.mobile-menu-toggle{padding:8px 10px}.mobile-market-nav button{font-size:9px}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"MALL OF HADI","url":"https://aaryanmustafa180-debug.github.io/HADI-MALL/","description":"Online shopping for electronics, fashion, shoes, watches and everyday essentials in Pakistan.","areaServed":{"@type":"Country","name":"Pakistan"},"currenciesAccepted":"PKR","paymentAccepted":"Cash on Delivery where available"}</script></head>
 <body><div class="mall-page-loader" id="mallPageLoader"><div><div class="mall-spinner"></div><b>MALL OF HADI</b><div class="muted">Loading store...</div></div></div><div class="mall-toast" id="mallToast" role="status" aria-live="polite"></div>
 <div class="topstrip"><div class="wrap">MALL OF HADI — Great finds, great prices <span>•</span> Cash on Delivery order option</div></div>
-<header><div class="wrap nav"><div class="brand"><span class="brand-mark" aria-hidden="true">H</span><span class="brand-name">MALL <b>OF HADI</b></span></div><nav class="navlinks"><a href="#home" onclick="scrollMallTo('home');return false">Home</a><details class="products-nav-menu"><summary>Products</summary><div class="products-nav-dropdown" id="productsNavCategories"><button type="button" class="category-filter active" onclick="setCategory('All',this);scrollMallTo('products');this.closest('details').open=false">All Products</button></div></details><button class="btn secondary" type="button" onclick="openCustomerOrdersPage()">Track Order</button><button class="btn secondary" type="button" onclick="openCustomerChat()">💬 Chat with Seller</button><a class="btn secondary" href="#account" onclick="openCustomerAccount();return false">Guest Checkout</a><button class="btn" onclick="document.querySelector('#cart').scrollIntoView({behavior:'smooth'})">Cart (<b id="cartCount">0</b>)</button></nav></div></header>
+<header><div class="wrap nav"><div class="brand"><span class="brand-mark" aria-hidden="true">H</span><span class="brand-name">MALL <b>OF HADI</b></span></div><button class="mobile-menu-toggle" id="mallMenuToggle" type="button" aria-label="Open menu" aria-expanded="false" onclick="toggleMallMenu()">☰ <span>Menu</span></button><nav class="navlinks" id="mallNavLinks"><a href="#home" onclick="scrollMallTo('home');return false">Home</a><details class="products-nav-menu"><summary>Products</summary><div class="products-nav-dropdown" id="productsNavCategories"><button type="button" class="category-filter active" onclick="setCategory('All',this);scrollMallTo('products');this.closest('details').open=false">All Products</button></div></details><button class="btn secondary" type="button" onclick="openCustomerOrdersPage()">Track Order</button><button class="btn secondary" type="button" onclick="openCustomerChat()">💬 Chat with Seller</button><button class="btn secondary" type="button" onclick="openCustomerAccount()">Guest Checkout</button><button class="btn" type="button" onclick="scrollMallTo('cart')">Cart (<b id="cartCount">0</b>)</button></nav></div></header>
 <main class="wrap">
 <section class="hero" id="home"><div><div class="eyebrow">Welcome to MALL OF HADI</div><h1>Everything you need.<br><span style="color:#35c6ff">One place.</span></h1><p>Explore electronics, fashion, shoes, watches, accessories and everyday essentials.</p><div class="searchrow"><input class="field" id="search" placeholder="Search products..." oninput="renderProducts()"><button class="btn" onclick="document.querySelector('#products').scrollIntoView({behavior:'smooth'})">Explore</button></div><div class="hero-quicklinks"><a href="#products" onclick="scrollMallTo('products');return false">🛍️ Shop Products</a><a href="#wishlistSection" onclick="scrollMallTo('wishlistSection');return false">♡ My Wishlist</a><a href="#cart" onclick="scrollMallTo('cart');return false">🛒 Shopping Cart</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></div></div><div class="heroart" id="homeBanner"><div class="hero-glow" aria-hidden="true"></div><img id="homeBannerImage" class="bannerimg hidden" alt="MALL OF HADI sale banner"><div id="homeBannerFallback"><strong>MALL<br>OF HADI</strong><br><small>SHOP • DISCOVER • ENJOY</small></div></div></section>
 <section style="padding-top:10px"><div class="dealbar"><div><div class="eyebrow">MALL OF HADI SPECIAL</div><h2>Hot Deals &amp; New Arrivals</h2><p>Discover hand-picked products at exciting prices.</p></div><span class="deal-tag">SPECIAL OFFERS</span></div></section>
@@ -596,5 +618,25 @@ setInterval(()=>{if(activeCustomerChatId&&document.getElementById('customerChatM
 
 adminDb.auth.onAuthStateChange(()=>{setTimeout(verifyMallAdmin,0);});
 loadMallProducts();verifyMallAdmin();loadMallRatings();loadHomepageBanner();renderWishlist();window.addEventListener("load",()=>{document.getElementById("mallPageLoader")?.classList.add("hide");setTimeout(()=>document.getElementById("mallPageLoader")?.remove(),350);});setTimeout(()=>document.getElementById("mallPageLoader")?.classList.add("hide"),4500);
+
+function toggleMallMenu(force){
+ const menu=document.getElementById('mallNavLinks');
+ const button=document.getElementById('mallMenuToggle');
+ if(!menu||!button)return;
+ const open=typeof force==='boolean'?force:!menu.classList.contains('open');
+ menu.classList.toggle('open',open);
+ button.setAttribute('aria-expanded',String(open));
+ button.setAttribute('aria-label',open?'Close menu':'Open menu');
+ button.querySelector('span').textContent=open?'Close':'Menu';
+}
+function closeMallMenu(){toggleMallMenu(false);}
+document.getElementById('mallNavLinks')?.addEventListener('click',e=>{
+ if(e.target.closest('a,button')&&!e.target.closest('.products-nav-menu summary'))closeMallMenu();
+});
+document.addEventListener('click',e=>{
+ const menu=document.getElementById('mallNavLinks');
+ const toggle=document.getElementById('mallMenuToggle');
+ if(menu?.classList.contains('open')&&!menu.contains(e.target)&&!toggle?.contains(e.target))closeMallMenu();
+});
 </script>
-<div class="detailbackdrop" id="customerChatModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCustomerChat()"><div class="detailbox"><div class="detailtop"><b>CHAT WITH SELLER</b><button class="smallbtn" type="button" onclick="closeCustomerChat()">Close ✕</button></div><p class="chat-note" id="customerChatProduct"></p><div class="full"><label for="customerChatProductSelect">Product</label><select class="field" id="customerChatProductSelect" required><option value="">Choose product</option></select></div><form id="customerChatVerify" class="formgrid" onsubmit="startCustomerGuestChat(event)"><p class="chat-note full">Order dene se pehle seller se product ke bare mein sawal karein.</p><div class="full"><label for="customerChatCustomerName">Your name</label><input class="field" id="customerChatCustomerName" maxlength="100" required></div><div class="full"><label for="customerChatCustomerEmail">Email address</label><input class="field" id="customerChatCustomerEmail" type="email" maxlength="254" required></div><div class="full"><button class="btn" type="submit">Start Chat</button></div></form><div class="chat-thread hidden" id="customerChatThread"></div><form class="chat-compose hidden" id="customerChatCompose" onsubmit="sendCustomerChatMessage(event)"><input class="field" id="customerChatInput" maxlength="2000" placeholder="Message likhein..." required><button class="btn" type="submit">Send</button></form><p class="chat-note" id="customerChatStatus"></p></div></div></body></html>
+<div class="detailbackdrop" id="customerChatModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCustomerChat()"><div class="detailbox"><div class="detailtop"><b>CHAT WITH SELLER</b><button class="smallbtn" type="button" onclick="closeCustomerChat()">Close ✕</button></div><p class="chat-note" id="customerChatProduct"></p><div class="full"><label for="customerChatProductSelect">Product</label><select class="field" id="customerChatProductSelect" required><option value="">Choose product</option></select></div><form id="customerChatVerify" class="formgrid" onsubmit="startCustomerGuestChat(event)"><p class="chat-note full">Order dene se pehle seller se product ke bare mein sawal karein.</p><div class="full"><label for="customerChatCustomerName">Your name</label><input class="field" id="customerChatCustomerName" maxlength="100" required></div><div class="full"><label for="customerChatCustomerEmail">Email address</label><input class="field" id="customerChatCustomerEmail" type="email" maxlength="254" required></div><div class="full"><button class="btn" type="submit">Start Chat</button></div></form><div class="chat-thread hidden" id="customerChatThread"></div><form class="chat-compose hidden" id="customerChatCompose" onsubmit="sendCustomerChatMessage(event)"><input class="field" id="customerChatInput" maxlength="2000" placeholder="Message likhein..." required><button class="btn" type="submit">Send</button></form><p class="chat-note" id="customerChatStatus"></p></div></div><nav class="mobile-market-nav" aria-label="Quick shopping navigation"><button type="button" onclick="scrollMallTo('home')"><span>⌂</span><span>Home</span></button><button type="button" onclick="scrollMallTo('products')"><span>▦</span><span>Shop</span></button><button type="button" onclick="openCustomerOrdersPage()"><span>📦</span><span>Track</span></button><button type="button" onclick="openCustomerChat()"><span>💬</span><span>Chat</span></button><button type="button" onclick="scrollMallTo('cart')"><span>🛒</span><span>Cart</span></button><button type="button" onclick="openCustomerAccount()"><span>👤</span><span>Checkout</span></button></nav></body></html>
