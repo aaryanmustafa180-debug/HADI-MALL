@@ -378,26 +378,76 @@ document.getElementById('productForm').addEventListener('submit',async e=>{
  e.target.reset();document.getElementById('pStock').value='0';document.getElementById('pSalePrice').value='';document.querySelector('#productForm button[type="submit"]').textContent='Save Product';document.getElementById('cancelEditBtn').classList.add('hidden');await loadMallProducts();
 });
 
-let activeCustomerChatId=null,activeAdminChatId=null;
-function closeCustomerChat(){document.getElementById('customerChatModal').classList.remove('open');activeCustomerChatId=null;}
+let activeCustomerChatId=null,activeAdminChatId=null,activeGuestProductId=null,activeGuestOrderNumber='',activeGuestTrackingToken='';
+function closeCustomerChat(){document.getElementById('customerChatModal').classList.remove('open');activeCustomerChatId=null;activeGuestTrackingToken='';activeGuestOrderNumber='';}
 async function openCustomerChat(productId){
- if(!customerSession){document.getElementById('customerChatProduct').textContent='Customer support';document.getElementById('customerChatThread').textContent='Guest checkout mein customer account chat filhal available nahi. Order ke sawal ke liye apna order number aur tracking code private rakhein.';document.getElementById('customerChatStatus').textContent='No sign-in is needed to place an order.';document.getElementById('customerChatModal').classList.add('open');return;}
- const p=products.find(x=>Number(x.id)===Number(productId));if(!p)return;activeCustomerChatId=null;
- document.getElementById('customerChatProduct').textContent=p.name+' · '+money(Number(p.price));document.getElementById('customerChatThread').textContent='Loading...';document.getElementById('customerChatModal').classList.add('open');
- const {data:old,error:e1}=await mallDb.from('mall_chats').select('id').eq('customer_user_id',customerSession.user.id).eq('product_id',p.id).maybeSingle();
- if(e1){document.getElementById('customerChatThread').textContent='Supabase chat SQL setup required.';document.getElementById('customerChatStatus').textContent=e1.message;return;}
- if(old)activeCustomerChatId=old.id;else{const {data,error}=await mallDb.from('mall_chats').insert({customer_user_id:customerSession.user.id,customer_email:customerSession.user.email,product_id:p.id,product_name:p.name}).select('id').single();if(error){document.getElementById('customerChatThread').textContent='Chat setup required: '+error.message;return;}activeCustomerChatId=data.id;}
+ const p=products.find(x=>Number(x.id)===Number(productId));if(!p)return;
+ activeCustomerChatId=null;activeGuestProductId=Number(p.id);
+ document.getElementById('customerChatProduct').textContent=p.name+' · '+money(Number(p.price));
+ document.getElementById('customerChatVerify').classList.remove('hidden');
+ document.getElementById('customerChatThread').classList.add('hidden');
+ document.getElementById('customerChatCompose').classList.add('hidden');
+ document.getElementById('customerChatStatus').textContent='Apne order confirmation se order number aur private tracking code enter karein. Password ki zaroorat nahi.';
+ document.getElementById('customerChatOrderNumber').value='';
+ document.getElementById('customerChatTrackingCode').value='';
+ document.getElementById('customerChatModal').classList.add('open');
+}
+async function startCustomerGuestChat(e){
+ e.preventDefault();const orderNumber=document.getElementById('customerChatOrderNumber').value.trim(),token=document.getElementById('customerChatTrackingCode').value.trim(),status=document.getElementById('customerChatStatus');
+ if(!orderNumber||token.length!==64){status.textContent='Order number aur 64-character private tracking code enter karein.';return;}
+ status.textContent='Order verify ho raha hai...';
+ const {data,error}=await mallDb.rpc('open_hadi_guest_chat',{p_order_number:orderNumber,p_tracking_token:token,p_product_id:activeGuestProductId});
+ if(error){status.textContent=error.message;return;}
+ activeCustomerChatId=data;activeGuestOrderNumber=orderNumber;activeGuestTrackingToken=token;
+ document.getElementById('customerChatVerify').classList.add('hidden');
+ document.getElementById('customerChatThread').classList.remove('hidden');
+ document.getElementById('customerChatCompose').classList.remove('hidden');
+ status.textContent='Order verified. Aap seller ko message bhej sakte hain.';
  await loadCustomerChatMessages();
 }
-async function loadCustomerChatMessages(){if(!activeCustomerChatId||!customerSession)return;const box=document.getElementById('customerChatThread');const {data,error}=await mallDb.from('mall_chat_messages').select('id,sender_user_id,message,created_at').eq('chat_id',activeCustomerChatId).order('created_at').limit(200);if(error){box.textContent=error.message;return;}box.innerHTML=(data||[]).map(m=>'<div class="chat-bubble '+(m.sender_user_id===customerSession.user.id?'mine':'')+'">'+escapeMallText(m.message)+'<div class="chat-note">'+new Date(m.created_at).toLocaleString()+'</div></div>').join('')||'<p class="muted">Pehla message bhejein.</p>';box.scrollTop=box.scrollHeight;}
-async function sendCustomerChatMessage(e){e.preventDefault();if(!customerSession||!activeCustomerChatId)return;const input=document.getElementById('customerChatInput'),message=input.value.trim();if(!message)return;const {error}=await mallDb.from('mall_chat_messages').insert({chat_id:activeCustomerChatId,sender_user_id:customerSession.user.id,message});if(error){document.getElementById('customerChatStatus').textContent=error.message;return;}input.value='';await loadCustomerChatMessages();}
-async function loadAdminChats(){const box=document.getElementById('adminChatList');if(!box||!mallAdmin)return;box.textContent='Loading...';const {data,error}=await adminDb.from('mall_chats').select('id,customer_email,product_name,created_at').order('created_at',{ascending:false}).limit(100);if(error){box.textContent='Chat SQL setup/permission: '+error.message;return;}if(!data?.length){box.textContent='Abhi koi customer message nahi.';return;}box.innerHTML=data.map(c=>'<button type="button" class="chat-item" onclick="openAdminChat(\''+c.id+'\')"><b>'+escapeMallText(c.customer_email||'Customer')+'</b><br>'+escapeMallText(c.product_name||'Product')+'<div class="chat-note">'+new Date(c.created_at).toLocaleString()+'</div></button>').join('');}
-async function openAdminChat(id){if(!mallAdmin)return;activeAdminChatId=id;const {data,error}=await adminDb.from('mall_chats').select('customer_email,product_name').eq('id',id).single();if(error){document.getElementById('adminChatStatus').textContent=error.message;return;}document.getElementById('adminChatTitle').textContent=(data.customer_email||'Customer')+' · '+data.product_name;await loadAdminChatMessages();}
-async function loadAdminChatMessages(){if(!activeAdminChatId||!mallAdmin)return;const box=document.getElementById('adminChatThread');const {data,error}=await adminDb.from('mall_chat_messages').select('id,sender_user_id,message,created_at').eq('chat_id',activeAdminChatId).order('created_at').limit(200);if(error){box.textContent=error.message;return;}const {data:{user}}=await adminDb.auth.getUser();box.innerHTML=(data||[]).map(m=>'<div class="chat-bubble '+(m.sender_user_id===user?.id?'mine':'')+'">'+escapeMallText(m.message)+'<div class="chat-note">'+new Date(m.created_at).toLocaleString()+'</div></div>').join('')||'<p class="muted">No messages yet.</p>';box.scrollTop=box.scrollHeight;}
-async function sendAdminChatMessage(e){e.preventDefault();if(!mallAdmin||!activeAdminChatId)return;const input=document.getElementById('adminChatReply'),message=input.value.trim();if(!message)return;const {data:{user}}=await adminDb.auth.getUser();if(!user)return;const {error}=await adminDb.from('mall_chat_messages').insert({chat_id:activeAdminChatId,sender_user_id:user.id,message});if(error){document.getElementById('adminChatStatus').textContent=error.message;return;}input.value='';document.getElementById('adminChatStatus').textContent='Reply sent.';await loadAdminChatMessages();}
-setInterval(()=>{if(activeCustomerChatId&&document.getElementById('customerChatModal')?.classList.contains('open'))loadCustomerChatMessages();if(activeAdminChatId)loadAdminChatMessages();},5000);
+async function loadCustomerChatMessages(){
+ if(!activeCustomerChatId||!activeGuestTrackingToken)return;
+ const box=document.getElementById('customerChatThread');
+ const {data,error}=await mallDb.rpc('get_hadi_guest_chat_messages',{p_order_number:activeGuestOrderNumber,p_tracking_token:activeGuestTrackingToken,p_chat_id:activeCustomerChatId});
+ if(error){box.textContent=error.message;return;}
+ box.innerHTML=(data||[]).map(m=>'<div class="chat-bubble '+(m.sender_role==='customer'?'mine':'')+'">'+escapeMallText(m.message)+'<div class="chat-note">'+new Date(m.created_at).toLocaleString()+'</div></div>').join('')||'<p class="muted">Pehla message bhejein.</p>';box.scrollTop=box.scrollHeight;
+}
+async function sendCustomerChatMessage(e){
+ e.preventDefault();if(!activeCustomerChatId||!activeGuestTrackingToken)return;
+ const input=document.getElementById('customerChatInput'),message=input.value.trim();if(!message)return;
+ const {error}=await mallDb.rpc('send_hadi_guest_chat_message',{p_order_number:activeGuestOrderNumber,p_tracking_token:activeGuestTrackingToken,p_chat_id:activeCustomerChatId,p_message:message});
+ if(error){document.getElementById('customerChatStatus').textContent=error.message;return;}
+ input.value='';await loadCustomerChatMessages();
+}
+async function loadAdminChats(){
+ const box=document.getElementById('adminChatList');if(!box||!mallAdmin)return;box.textContent='Loading...';
+ const {data,error}=await adminDb.from('mall_guest_chats').select('id,order_id,product_name,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){box.textContent='Guest chat SQL setup/permission: '+error.message;return;}
+ if(!data?.length){box.textContent='Abhi koi customer message nahi.';return;}
+ box.innerHTML=data.map(c=>'<button type="button" class="chat-item" onclick="openAdminChat('+Number(c.id)+')"><b>Order #'+Number(c.order_id)+'</b><br>'+escapeMallText(c.product_name||'Product')+'<div class="chat-note">'+new Date(c.created_at).toLocaleString()+'</div></button>').join('');
+}
+async function openAdminChat(id){
+ if(!mallAdmin)return;activeAdminChatId=Number(id);
+ const {data,error}=await adminDb.from('mall_guest_chats').select('order_id,product_name').eq('id',activeAdminChatId).single();
+ if(error){document.getElementById('adminChatStatus').textContent=error.message;return;}
+ document.getElementById('adminChatTitle').textContent='Order #'+data.order_id+' · '+data.product_name;await loadAdminChatMessages();
+}
+async function loadAdminChatMessages(){
+ if(!activeAdminChatId||!mallAdmin)return;const box=document.getElementById('adminChatThread');
+ const {data,error}=await adminDb.from('mall_guest_chat_messages').select('id,sender_role,message,created_at').eq('chat_id',activeAdminChatId).order('created_at').limit(200);
+ if(error){box.textContent=error.message;return;}
+ box.innerHTML=(data||[]).map(m=>'<div class="chat-bubble '+(m.sender_role==='admin'?'mine':'')+'">'+escapeMallText(m.message)+'<div class="chat-note">'+new Date(m.created_at).toLocaleString()+'</div></div>').join('')||'<p class="muted">No messages yet.</p>';box.scrollTop=box.scrollHeight;
+}
+async function sendAdminChatMessage(e){
+ e.preventDefault();if(!mallAdmin||!activeAdminChatId)return;
+ const input=document.getElementById('adminChatReply'),message=input.value.trim();if(!message)return;
+ const {error}=await adminDb.from('mall_guest_chat_messages').insert({chat_id:activeAdminChatId,sender_role:'admin',message});
+ if(error){document.getElementById('adminChatStatus').textContent=error.message;return;}
+ input.value='';document.getElementById('adminChatStatus').textContent='Reply sent.';await loadAdminChatMessages();
+}
+setInterval(()=>{if(activeCustomerChatId&&document.getElementById('customerChatModal')?.classList.contains('open'))loadCustomerChatMessages();if(activeAdminChatId)loadAdminChatMessages();},7000);
 
 adminDb.auth.onAuthStateChange(()=>{setTimeout(verifyMallAdmin,0);});
 loadMallProducts();verifyMallAdmin();loadMallRatings();loadHomepageBanner();renderWishlist();window.addEventListener("load",()=>{document.getElementById("mallPageLoader")?.classList.add("hide");setTimeout(()=>document.getElementById("mallPageLoader")?.remove(),350);});setTimeout(()=>document.getElementById("mallPageLoader")?.classList.add("hide"),4500);
 </script>
-<div class="detailbackdrop" id="customerChatModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCustomerChat()"><div class="detailbox"><div class="detailtop"><b>CHAT WITH SELLER</b><button class="smallbtn" type="button" onclick="closeCustomerChat()">Close ✕</button></div><p class="chat-note" id="customerChatProduct"></p><div class="chat-thread" id="customerChatThread">Loading...</div><form class="chat-compose" onsubmit="sendCustomerChatMessage(event)"><input class="field" id="customerChatInput" maxlength="2000" placeholder="Message likhein..." required><button class="btn" type="submit">Send</button></form><p class="chat-note" id="customerChatStatus"></p></div></div></body></html>
+<div class="detailbackdrop" id="customerChatModal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeCustomerChat()"><div class="detailbox"><div class="detailtop"><b>CHAT WITH SELLER</b><button class="smallbtn" type="button" onclick="closeCustomerChat()">Close ✕</button></div><p class="chat-note" id="customerChatProduct"></p><form id="customerChatVerify" class="formgrid" onsubmit="startCustomerGuestChat(event)"><p class="chat-note full">Guest chat ko secure rakhne ke liye apne order ki tasdeeq karein. Order number aur private tracking code sirf yahan enter karein.</p><div class="full"><label for="customerChatOrderNumber">Order number</label><input class="field" id="customerChatOrderNumber" maxlength="40" placeholder="HM-XXXXXXXXXX" required></div><div class="full"><label for="customerChatTrackingCode">Private tracking code</label><input class="field" id="customerChatTrackingCode" type="password" maxlength="64" autocomplete="off" required></div><div class="full"><button class="btn" type="submit">Verify Order &amp; Open Chat</button></div></form><div class="chat-thread hidden" id="customerChatThread"></div><form class="chat-compose hidden" id="customerChatCompose" onsubmit="sendCustomerChatMessage(event)"><input class="field" id="customerChatInput" maxlength="2000" placeholder="Message likhein..." required><button class="btn" type="submit">Send</button></form><p class="chat-note" id="customerChatStatus"></p></div></div></body></html>
