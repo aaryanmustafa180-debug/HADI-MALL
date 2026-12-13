@@ -67,4 +67,5 @@ create policy "Chat owners and admins send messages"
 
 revoke all on public.mall_chats, public.mall_chat_messages from public, anon;
 grant select, insert on public.mall_chats, public.mall_chat_messages to authenticated;
-grant usage, select on sequence public.mall_chats_id_seq, public.mall_chat_messages_id_seq to authenticated;
+-- Identity columns generate their own IDs; table INSERT permissions are sufficient here.
+-- Do not grant access to guessed sequence names, which may differ on existing tables.
