@@ -1,32 +1,43 @@
 # MALL OF HADI — Supabase setup
 
-This guide is for the MALL OF HADI GitHub Pages website. Back up your Supabase project before running database changes. Run each SQL file in the Supabase SQL Editor, in this order:
+This guide matches the current **guest-checkout** website. Back up your Supabase project before running SQL. Run the required files in this order:
 
-1. `supabase-orders-cod.sql` — creates COD orders, order items, and private tracking.
-2. `supabase-hadi-mall-features.sql` — adds customer-linked orders, sale prices, delivery-charge approval, and homepage banner settings. Run after step 1.
-3. `supabase-cancel-order-24h.sql` — allows customers to cancel their own pending orders within 24 hours.
-4. `supabase-customer-address-book.sql` — creates saved customer addresses.
-5. `supabase-ratings.sql` — public rating display; only signed-in customers can submit one rating per product.
-6. `supabase-wishlist.sql` — private customer wishlists.
-7. `supabase-chat.sql` — private customer/admin product chat. Requires the existing `public.is_admin()` function and products table.
+## Required for the current store
 
-## Important account settings
+1. `supabase-orders-cod.sql` — creates COD orders, order items, and private order tracking.
+2. `supabase-hadi-mall-features.sql` — adds sale prices, order/customer metadata, delivery-charge fields, and homepage banner settings. Run after step 1.
+3. `supabase-guest-checkout.sql` — enables guest COD orders without customer sign-in or email verification. It makes the customer link nullable and installs the 9-argument guest checkout RPC. Run after steps 1–2.
 
-- Authentication → Providers → Email: enable email/password sign-in.
-- If the shop is configured for no email confirmation, turn **Confirm email** off. Customers must still sign in before ordering, saving addresses, chatting, or rating.
-- Authentication → URL Configuration: allow the exact redirect URL:
-  `https://aaryanmustafa180-debug.github.io/HADI-MALL/`
-- Keep the existing `product-images` Storage bucket. Product and banner uploads should remain restricted to authenticated admins using the existing `is_admin()` policy.
-- Never put a Supabase service-role key in `index.html` or share it in chat.
+The website's customer flow is guest checkout. Customers enter their name, email, phone and address at checkout. If they tick **Remember my details on this device**, the browser stores those details locally on that device. The store receives order details when an order is submitted.
 
-## Before launch
+## Optional / legacy signed-in features
 
-- Confirm the SQL files ran without errors.
-- Test customer signup/login and password reset.
-- Test adding a product and uploading its image from the admin panel.
-- Test a small COD order with a test product, then cancel it within 24 hours to confirm stock is restored.
-- Test tracking with both the order number and private tracking code.
-- Test wishlist, rating, customer chat, and admin reply using separate customer/admin sessions.
-- Do not accept real customer orders until the database and delivery process have been checked.
+The current guest customer flow does not use customer accounts, saved cloud address books, account order history, cloud wishlists, ratings submission, or signed-in customer chat. The website may still show local wishlist items and public product ratings. These optional SQL files are for the older signed-in customer features and are not required for guest checkout:
 
-GitHub Pages build success only confirms that the website files were published; it does not confirm that Supabase SQL or live checkout works.
+- `supabase-cancel-order-24h.sql`
+- `supabase-customer-address-book.sql`
+- `supabase-ratings.sql`
+- `supabase-wishlist.sql`
+- `supabase-chat.sql`
+
+Do not run the old `supabase-passwordless-*.sql` files for the current guest-only customer flow. They belong to the previous email-verification/customer-account setup and can conflict with the intended setup.
+
+## Admin and storage
+
+- Keep admin authentication enabled for the store administrator only. The customer side does not need customer email verification.
+- Keep the existing `product-images` Storage bucket.
+- Product and banner uploads should remain restricted to authenticated admins using the existing `is_admin()` policy.
+- Never put a Supabase service-role key in `index.html` or share passwords, OTPs, or secret keys in chat.
+- Admin order/customer data must remain protected by Row Level Security. Never grant anonymous users direct table access to customer orders or order items; guest checkout uses the restricted RPC and private tracking RPC.
+
+## Before accepting real orders
+
+1. Confirm the three required SQL files ran without errors.
+2. Test product loading and admin product/image management.
+3. Use a test product and place one small COD test order.
+4. Confirm the admin can see the order and its item details.
+5. Confirm public visitors cannot read order/customer tables directly.
+6. Test tracking with both the order number and private tracking code.
+7. Confirm courier charges with the customer before dispatch, as shown at checkout.
+
+GitHub Pages build success only confirms that website files were published. It does not prove that Supabase permissions, checkout, courier delivery, or customer data protection have been fully tested.
