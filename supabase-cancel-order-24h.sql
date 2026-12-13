@@ -1,5 +1,5 @@
--- HADI MALL: allow customers to cancel their own pending order within 24 hours.
--- Run this SQL in Supabase SQL Editor after the existing HADI MALL setup.
+-- MALL OF HADI: allow customers to cancel their own pending order within 24 hours.
+-- Run this SQL in Supabase SQL Editor after the existing MALL OF HADI setup.
 -- The database checks ownership, status, and time; browser checks are only for display.
 create or replace function public.cancel_hadi_order_within_24h(p_order_id bigint)
 returns jsonb
