@@ -7,24 +7,61 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>HADI MALL Admin</title>
 <link rel="manifest" href="./manifest-admin.json">
-<link rel="apple-touch-icon" href="./icons/hadi-mall.svg">
+<link rel="icon" href="./icons/hadi-mall.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#07111f;color:#fff;font:15px Arial,sans-serif}
-header{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#0d1b2d;border-bottom:1px solid #29415d}
-button{border:0;border-radius:9px;padding:10px 14px;background:#0875e8;color:white;font-weight:700}
-iframe{display:block;width:100%;height:calc(100% - 58px);border:0;background:#07111f}
+header{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#0d1b2d;border-bottom:1px solid #29415d;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 14px;background:#0875e8;color:white;font-weight:700;cursor:pointer}
+#status{padding:8px 14px;color:#b9dfff;font-size:13px;background:#0a1a2b}
+iframe{display:block;width:100%;height:calc(100% - 94px);border:0;background:#07111f}
 </style>
 </head>
 <body>
-<header><strong>HADI MALL — PRIVATE ADMIN</strong><button id="installAdmin">⬇ Install Admin App</button></header>
+<header><strong>HADI MALL — PRIVATE ADMIN</strong><button id="installAdmin" type="button">⬇ Install Admin App</button></header>
+<div id="status" role="status">Admin dashboard loading…</div>
 <iframe title="HADI MALL Admin Panel" src="./?admin=1"></iframe>
 <script>
-(()=>{let promptEvent=null;const btn=document.getElementById('installAdmin');
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-if(standalone)btn.style.display='none';
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;btn.style.display='inline-block';});
-btn.addEventListener('click',async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;}else{alert('Chrome menu (⋮) kholein aur Install app select karein. Agar option na aaye to Chrome is waqt install offer nahi kar raha.');}});
-if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+(()=>{
+ let deferredPrompt=null;
+ const btn=document.getElementById('installAdmin');
+ const status=document.getElementById('status');
+ const isStandalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if(isStandalone){btn.textContent='Admin App Installed';btn.disabled=true;status.textContent='Admin app is open as a desktop app.';}
+ window.addEventListener('beforeinstallprompt',event=>{
+   event.preventDefault();
+   deferredPrompt=event;
+   btn.disabled=false;
+   status.textContent='Admin app is ready to install.';
+ });
+ window.addEventListener('appinstalled',()=>{
+   deferredPrompt=null;
+   btn.textContent='Admin App Installed';
+   btn.disabled=true;
+   status.textContent='HADI MALL Admin has been installed.';
+ });
+ btn.addEventListener('click',async()=>{
+   try{
+     if(typeof navigator.install==='function'){
+       await navigator.install();
+       return;
+     }
+     if(deferredPrompt){
+       const prompt=deferredPrompt;
+       deferredPrompt=null;
+       await prompt.prompt();
+       const choice=await prompt.userChoice;
+       status.textContent=choice&&choice.outcome==='accepted'?'Installation started.':'Installation was not completed.';
+       return;
+     }
+     status.textContent='Chrome has not enabled the app prompt yet. Open Chrome ⋮ menu → Cast, save and share → Install page as app. If that item is missing, Chrome still considers this page not installable.';
+   }catch(error){
+     status.textContent='Chrome could not start installation. Please use Chrome ⋮ menu → Cast, save and share → Install page as app.';
+   }
+ });
+ if('serviceWorker'in navigator&&location.protocol==='https:'){
+   window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+ }
 })();
 </script>
-</body></html>
+</body>
+</html>
