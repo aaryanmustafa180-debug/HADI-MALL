@@ -39,7 +39,10 @@ create policy "Admin and assigned seller view marketplace messages" on public.ma
 revoke all on public.mall_marketplace_chats,public.mall_marketplace_chat_messages from public,anon,authenticated;
 grant select on public.mall_marketplace_chats,public.mall_marketplace_chat_messages to authenticated;
 
-create or replace function public.open_hadi_marketplace_chat(
+-- Remove the earlier argument-name variant so PostgREST exposes the current names.
+drop function if exists public.open_hadi_marketplace_chat(bigint,text,text,text);
+
+create function public.open_hadi_marketplace_chat(
  p_product_id bigint,p_customer_name text,p_customer_email text,p_guest_token text
 ) returns bigint language plpgsql security definer set search_path=''
 as $$
