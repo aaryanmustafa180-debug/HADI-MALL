@@ -202,7 +202,7 @@ async function finishCustomerPasswordAuth(data){customerSession=data.session||nu
 async function runCustomerAuthRequest(request,label){let timeoutId;try{return await Promise.race([request,new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Request 15 seconds se zyada le rahi hai. Internet ya Supabase connection check karein, phir dobara try karein.')),15000);})]);}finally{clearTimeout(timeoutId);}}
 async function sendCustomerMagicLink(){
  const email=document.getElementById('customerEmail').value.trim().toLowerCase(),status=document.getElementById('customerAccountStatus'),btn=document.getElementById('customerSendLinkBtn');
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){status.textContent='Valid email address enter karein.';return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent='Valid email address enter karein.';return;}
  const pending={full_name:document.getElementById('profileFullName').value.trim(),phone:document.getElementById('profilePhone').value.trim(),address:document.getElementById('profileAddress').value.trim(),city:document.getElementById('profileCity').value.trim(),province:document.getElementById('profileProvince').value,postal_code:document.getElementById('profilePostalCode').value.trim()};
  try{sessionStorage.setItem('hadi-pending-customer-profile',JSON.stringify(pending));}catch(_){}
  btn.disabled=true;btn.textContent='Sending...';status.textContent='Secure email link bheja ja raha hai...';
