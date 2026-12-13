@@ -7,14 +7,15 @@ This guide matches the current **guest-checkout** website. Back up your Supabase
 1. `supabase-orders-cod.sql` — creates COD orders, order items, and private order tracking.
 2. `supabase-hadi-mall-features.sql` — adds sale prices, order/customer metadata, delivery-charge fields, and homepage banner settings. Run after step 1.
 3. `supabase-guest-checkout.sql` — enables guest COD orders without customer sign-in or email verification. It makes the customer link nullable and installs the 9-argument guest checkout RPC. Run after steps 1–2.
-4. `supabase-guest-chat.sql` — enables secure guest-to-seller messages. Customers must verify an order using its order number and private tracking code; the code is not stored by the website. Run after step 3.
+4. `supabase-guest-cancel-order-24h.sql` — lets a guest cancel an unprocessed order within 24 hours using the order number and private tracking code. Run after step 3.
+5. `supabase-guest-chat.sql` — enables secure guest-to-seller messages. Customers must verify an order using its order number and private tracking code; the code is not stored by the website. Run after step 3.
 
 The website's customer flow is guest checkout. Customers enter their name, email, phone and address at checkout. If they tick **Remember my details on this device**, the browser stores those details locally on that device. The store receives order details when an order is submitted.
 
 ## Approved seller marketplace (new)
 
-5. `supabase-approved-sellers.sql` — adds Admin-created seller invitations, seller-owned product permissions, seller store profiles, and seller visibility into their own order lines. Run after the four required files above.
-6. `supabase-marketplace-chat.sql` — enables product-first customer-to-seller chat before purchase. Run after step 5. No seller self-registration is public: the Admin must first add the seller email and store name. The invited person creates their own password in the private seller portal; never collect or store another person's password in the Admin panel. This migration does not collect CNIC numbers or identity-document images.
+6. `supabase-approved-sellers.sql` — adds Admin-created seller invitations, seller-owned product permissions, seller store profiles, and seller visibility into their own order lines. Run after the four required files above.
+7. `supabase-marketplace-chat.sql` — enables product-first customer-to-seller chat before purchase. Run after step 5. No seller self-registration is public: the Admin must first add the seller email and store name. The invited person creates their own password in the private seller portal; never collect or store another person's password in the Admin panel. This migration does not collect CNIC numbers or identity-document images.
 
 The private Seller Portal is `seller.html`; it is not linked from the customer navigation. Share that address only with the person you have approved in Admin. Creating an account there does not create a store unless the email already has an Admin invitation.
 
@@ -24,7 +25,7 @@ The seller migration adds a `seller_id` to products and order items. Existing Ad
 
 The current guest customer flow does not use customer accounts, saved cloud address books, account order history, cloud wishlists, or signed-in customer chat. The website may still show local wishlist items and public product ratings. These optional SQL files are for older signed-in customer features and are not required for guest checkout:
 
-- `supabase-cancel-order-24h.sql`
+- `supabase-cancel-order-24h.sql` (legacy signed-in customer cancellation; guest checkout uses the new guest cancellation migration)
 - `supabase-customer-address-book.sql`
 - `supabase-ratings.sql`
 - `supabase-wishlist.sql`
