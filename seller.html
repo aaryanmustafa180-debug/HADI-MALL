@@ -3,6 +3,33 @@
 <style>
 :root{--bg:#07111f;--panel:#0d1b2d;--line:#203650;--text:#f3f7ff;--muted:#a9bad0;--blue:#168cff;--cyan:#35c6ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#06101d,#0a1c31 55%,#06101d);color:var(--text);font:16px/1.5 Arial,sans-serif}.wrap{max-width:1050px;margin:auto;padding:24px 18px}.brand{font-size:24px;font-weight:900;letter-spacing:1px}.brand span{color:var(--cyan)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}.muted{color:var(--muted);font-size:14px}.field{width:100%;padding:12px;border-radius:10px;border:1px solid #294766;background:#071525;color:white;margin:5px 0 12px}.btn{border:0;border-radius:11px;padding:11px 16px;color:white;background:linear-gradient(100deg,#0875e8,#19b5ef);font-weight:700;cursor:pointer}.secondary{background:#142a43;border:1px solid #294766}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0a1727}.hidden{display:none!important}h1,h2,h3{margin-top:0}label{display:block;font-size:14px;color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.status{min-height:22px;color:var(--cyan)}img{max-width:100%;border-radius:10px}.pill{padding:4px 9px;border:1px solid #315271;border-radius:99px;font-size:12px;color:var(--cyan)}
+
+/* Seller portal responsive layout */
+html,body{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.wrap{width:100%;max-width:1050px;padding-left:clamp(10px,3vw,18px);padding-right:clamp(10px,3vw,18px)}
+.grid>*{min-width:0}
+input,select,textarea,button{max-width:100%;font:inherit}
+.field{min-width:0}
+@media(max-width:700px){
+ .wrap{padding-top:12px}
+ .panel{padding:14px;margin:12px 0;border-radius:14px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .row{align-items:flex-start}
+ .row>*{min-width:0;max-width:100%}
+ .brand{font-size:19px;letter-spacing:0}
+ h1{font-size:clamp(23px,6vw,30px)}
+ h2{font-size:21px}
+ .card{padding:12px}
+ #productForm>div[style*="grid-column"]{grid-column:1!important}
+ #sellerChatThread{overflow-wrap:anywhere}
+}
+@media(max-width:390px){
+ .wrap{padding-left:9px;padding-right:9px}
+ .panel{padding:11px}
+ .btn{padding:10px 12px;font-size:14px}
+ .brand{font-size:17px}
+}
+
 </style></head><body><main class="wrap">
 <div class="row"><div class="brand">MALL <span>OF HADI</span> · SELLER</div><a href="./" style="color:#a9bad0">Customer Store</a></div>
 <section class="panel" id="authPanel"><h1>Private Seller Portal</h1><p class="muted">Yeh portal sirf Admin ki taraf se approved email ke liye hai. Pehle Admin se permission lein. Password aap khud set karein; Admin ko password na dein.</p>
