@@ -21,7 +21,7 @@ input,select,textarea,button{max-width:100%;font:inherit}
  h2{font-size:21px}
  .card{padding:12px}
  #productForm>div[style*="grid-column"]{grid-column:1!important}
- #sellerChatThread{overflow-wrap:anywhere}
+
 }
 @media(max-width:390px){
  .wrap{padding-left:9px;padding-right:9px}
@@ -44,7 +44,6 @@ input,select,textarea,button{max-width:100%;font:inherit}
 <div style="grid-column:1/-1"><label>Description</label><textarea class="field" id="pDescription" rows="3" maxlength="2000"></textarea><button class="btn" type="submit">Publish Product</button></div></form><p class="status" id="productStatus"></p></div>
 <div class="panel"><div class="row"><h2>My products</h2><button class="btn secondary" id="refreshProducts" type="button">Refresh</button></div><div id="myProducts" class="grid"></div></div>
 <div class="panel"><div class="row"><h2>My orders</h2><button class="btn secondary" id="refreshOrders" type="button">Refresh</button></div><div id="myOrders"></div><p class="muted">Order status aur delivery changes Admin manage karega.</p></div>
-<div class="panel"><div class="row"><h2>Customer chats</h2><button class="btn secondary" id="refreshSellerChats" type="button">Refresh</button></div><div class="grid"><div id="sellerChatList" class="card">Loading chats...</div><div class="card"><b id="sellerChatTitle">Select a customer</b><div id="sellerChatThread" style="max-height:320px;overflow:auto;margin:12px 0"></div><form id="sellerChatReply" class="hidden"><input class="field" id="sellerChatInput" maxlength="2000" placeholder="Reply to customer..." required><button class="btn" type="submit">Send Reply</button></form><p class="status" id="sellerChatStatus"></p></div></div></div>
 </section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -69,7 +68,7 @@ async function enterSeller(){
  seller=profile;$('authPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');
  $('storeTitle').textContent=profile.store_name;$('sellerEmail').textContent=profile.email;
  $('storeLink').href='./?store='+encodeURIComponent(profile.store_slug);
- await Promise.all([loadProducts(),loadOrders(),loadSellerChats()]);
+ await Promise.all([loadProducts(),loadOrders()]);
 }
 async function loadProducts(){
  const box=$('myProducts');box.textContent='Loading...';
@@ -89,35 +88,6 @@ async function loadOrders(){
  const rows=(data||[]).map(o=>({...o,items:(o.mall_order_items||[]).filter(i=>i.seller_id===seller.user_id)})).filter(o=>o.items.length);
  box.innerHTML=rows.map(o=>'<article class="card"><b>'+safe(o.order_number)+' · '+safe(o.status)+'</b><p>'+safe(o.customer_name)+' · '+safe(o.phone)+'</p><p class="muted">'+safe(o.address)+'</p><p>'+o.items.map(i=>safe(i.product_name)+' × '+Number(i.quantity)+' — Rs. '+Number(i.unit_price).toLocaleString()).join('<br>')+'</p><small class="muted">'+new Date(o.created_at).toLocaleString()+'</small></article>').join('')||'<p class="muted">Abhi koi seller order nahi.</p>';
 }
-let activeSellerChatId=null;
-async function loadSellerChats(){
- const box=$('sellerChatList');if(!seller||!box)return;box.textContent='Loading...';
- const {data,error}=await db.from('mall_marketplace_chats').select('id,product_name,customer_name,customer_email,created_at').eq('seller_id',seller.user_id).order('created_at',{ascending:false}).limit(100);
- if(error){box.textContent='Chat setup/permission: '+error.message;return;}
- box.innerHTML=(data||[]).map(c=>'<button class="btn secondary" style="display:block;width:100%;margin:6px 0;text-align:left" type="button" onclick="openSellerChat('+Number(c.id)+')"><b>'+safe(c.customer_name)+'</b><br>'+safe(c.product_name)+'<small>'+safe(c.customer_email)+'</small></button>').join('')||'<p class="muted">No customer enquiries yet.</p>';
-}
-async function openSellerChat(id){
- activeSellerChatId=Number(id);
- const {data,error}=await db.from('mall_marketplace_chats').select('customer_name,customer_email,product_name').eq('id',activeSellerChatId).single();
- if(error){$('sellerChatStatus').textContent=error.message;return;}
- $('sellerChatTitle').textContent=data.customer_name+' · '+data.product_name+' · '+data.customer_email;
- $('sellerChatReply').classList.remove('hidden');await loadSellerChatMessages();
-}
-async function loadSellerChatMessages(){
- if(!activeSellerChatId||!seller)return;
- const box=$('sellerChatThread');
- const {data,error}=await db.rpc('get_hadi_marketplace_chat_messages',{p_chat_id:activeSellerChatId,p_guest_token:''});
- if(error){box.textContent=error.message;return;}
- box.innerHTML=(data||[]).map(m=>'<div class="card" style="margin:6px 0"><b>'+safe(m.sender_role)+'</b><p>'+safe(m.message)+'</p><small class="muted">'+new Date(m.created_at).toLocaleString()+'</small></div>').join('')||'<p class="muted">No messages yet.</p>';
-}
-$('sellerChatReply').addEventListener('submit',async e=>{
- e.preventDefault();if(!activeSellerChatId)return;
- const input=$('sellerChatInput'),message=input.value.trim();if(!message)return;
- const {error}=await db.rpc('send_hadi_marketplace_chat_message',{p_chat_id:activeSellerChatId,p_guest_token:'',p_message:message});
- if(error){$('sellerChatStatus').textContent=error.message;return;}
- input.value='';$('sellerChatStatus').textContent='Reply sent.';await loadSellerChatMessages();
-});
-$('refreshSellerChats').addEventListener('click',loadSellerChats);
 $('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();$('authStatus').textContent='Creating account...';
  const email=$('signupEmail').value.trim().toLowerCase(),password=$('signupPassword').value;
