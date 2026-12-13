@@ -6,19 +6,19 @@ This guide matches the current **guest-checkout** website. Back up your Supabase
 
 1. `supabase-orders-cod.sql` — creates COD orders, order items, and private order tracking.
 2. `supabase-hadi-mall-features.sql` — adds sale prices, order/customer metadata, delivery-charge fields, and homepage banner settings. Run after step 1.
-3. `supabase-guest-checkout.sql` — enables guest COD orders without customer sign-in or email verification. It makes the customer link nullable and installs the 9-argument guest checkout RPC. Run after steps 1–2.
+3. `supabase-guest-checkout.sql` — enables guest COD orders without customer sign-in or email verification. It makes the customer link nullable and installs the 9-argument guest checkout RPC. Run after steps 1–2.\n4. `supabase-guest-chat.sql` — enables secure guest-to-seller messages. Customers must verify an order using its order number and private tracking code; the code is not stored by the website. Run after step 3.
 
 The website's customer flow is guest checkout. Customers enter their name, email, phone and address at checkout. If they tick **Remember my details on this device**, the browser stores those details locally on that device. The store receives order details when an order is submitted.
 
 ## Optional / legacy signed-in features
 
-The current guest customer flow does not use customer accounts, saved cloud address books, account order history, cloud wishlists, ratings submission, or signed-in customer chat. The website may still show local wishlist items and public product ratings. These optional SQL files are for the older signed-in customer features and are not required for guest checkout:
+The current guest customer flow does not use customer accounts, saved cloud address books, account order history, cloud wishlists, or signed-in customer chat. The website may still show local wishlist items and public product ratings. These optional SQL files are for older signed-in customer features and are not required for guest checkout:
 
 - `supabase-cancel-order-24h.sql`
 - `supabase-customer-address-book.sql`
 - `supabase-ratings.sql`
 - `supabase-wishlist.sql`
-- `supabase-chat.sql`
+- `supabase-chat.sql` (legacy signed-in chat; do not run for guest chat)
 
 Do not run the old `supabase-passwordless-*.sql` files for the current guest-only customer flow. They belong to the previous email-verification/customer-account setup and can conflict with the intended setup.
 
@@ -32,7 +32,7 @@ Do not run the old `supabase-passwordless-*.sql` files for the current guest-onl
 
 ## Before accepting real orders
 
-1. Confirm the three required SQL files ran without errors.
+1. Confirm the four required SQL files ran without errors.
 2. Test product loading and admin product/image management.
 3. Use a test product and place one small COD test order.
 4. Confirm the admin can see the order and its item details.
