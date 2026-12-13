@@ -3,7 +3,7 @@ alter table public.products add column if not exists sale_price numeric(12,2);
 alter table public.products drop constraint if exists products_sale_price_valid;
 alter table public.products add constraint products_sale_price_valid check (sale_price is null or (sale_price > 0 and sale_price < price));
 
--- HADI MALL feature migration: customer email OTP, Pakistan address, manual delivery fee approval, homepage banner.
+-- MALL OF HADI feature migration: customer email OTP, Pakistan address, manual delivery fee approval, homepage banner.
 -- Run this file in Supabase SQL Editor after the existing COD setup.
 -- Never place secret/service-role keys in the website.
 
