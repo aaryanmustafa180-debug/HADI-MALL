@@ -1,5 +1,8 @@
-const CACHE_NAME='hadi-mall-shell-v1';
-const APP_SHELL=['./','./index.html','./manifest.json','./icons/hadi-mall.svg'];
+const CACHE_NAME='hadi-mall-shell-v2';
+const APP_SHELL=[
+ './','./index.html','./admin.html','./manifest.json','./manifest-admin.json',
+ './icons/hadi-mall.svg','./icons/hadi-admin-192.png','./icons/hadi-admin-512.png'
+];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
 });
@@ -13,13 +16,15 @@ self.addEventListener('fetch',event=>{
  if(url.origin!==self.location.origin)return;
  if(request.mode==='navigate'){
    event.respondWith(fetch(request).then(response=>{
-     const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy));return response;
-   }).catch(()=>caches.match('./index.html')));
+     if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
+     return response;
+   }).catch(()=>caches.match(request).then(cached=>cached||caches.match('./index.html'))));
    return;
  }
- if(url.pathname.includes('/icons/')||url.pathname.endsWith('/manifest.json')){
+ if(url.pathname.includes('/icons/')||url.pathname.endsWith('.json')){
    event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-     const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));return response;
+     if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}
+     return response;
    })));
  }
 });
