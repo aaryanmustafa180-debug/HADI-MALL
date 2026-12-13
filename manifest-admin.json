@@ -12,9 +12,15 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icons/hadi-mall.svg",
-      "sizes": "any 192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "./icons/hadi-admin-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/hadi-admin-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
