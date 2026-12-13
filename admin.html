@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<meta name="mobile-web-app-capable" content="yes">
+<title>HADI MALL Admin</title>
+<link rel="manifest" href="./manifest-admin.json">
+<link rel="apple-touch-icon" href="./icons/hadi-mall.svg">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#07111f;color:#fff;font:15px Arial,sans-serif}
+header{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#0d1b2d;border-bottom:1px solid #29415d}
+button{border:0;border-radius:9px;padding:10px 14px;background:#0875e8;color:white;font-weight:700}
+iframe{display:block;width:100%;height:calc(100% - 58px);border:0;background:#07111f}
+</style>
+</head>
+<body>
+<header><strong>HADI MALL — PRIVATE ADMIN</strong><button id="installAdmin">⬇ Install Admin App</button></header>
+<iframe title="HADI MALL Admin Panel" src="./?admin=1"></iframe>
+<script>
+(()=>{let promptEvent=null;const btn=document.getElementById('installAdmin');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone)btn.style.display='none';
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;btn.style.display='inline-block';});
+btn.addEventListener('click',async()=>{if(promptEvent){promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;}else{alert('Chrome menu (⋮) kholein aur Install app select karein. Agar option na aaye to Chrome is waqt install offer nahi kar raha.');}});
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+})();
+</script>
+</body></html>
