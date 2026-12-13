@@ -109,7 +109,65 @@ footer{background:linear-gradient(180deg,transparent,#07111f88)}
 .hero h1{letter-spacing:-1px}
 .heroart{min-height:205px}
 .admin-heading{align-items:flex-start;flex-direction:column}
-}</style>
+}
+/* Mobile-first auto-fit layout */
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;overflow-x:hidden}
+img,video,iframe,canvas,svg{max-width:100%}
+button,input,select,textarea{max-width:100%;font:inherit}
+input,select,textarea{min-width:0}
+.wrap{width:100%;max-width:1180px;margin-inline:auto;padding-left:clamp(12px,3vw,20px);padding-right:clamp(12px,3vw,20px)}
+.grid,.formgrid,.detailcontent,.chat-layout{min-width:0}
+.grid>* ,.formgrid>*{min-width:0}
+@media(max-width:760px){
+ .nav{height:auto;min-height:0;display:flex;align-items:stretch;flex-direction:column;gap:9px;padding-top:10px;padding-bottom:10px}
+ .brand{max-width:100%;font-size:21px}
+ .navlinks{display:flex;align-items:center;gap:7px;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;white-space:nowrap;padding:3px 0 8px;scrollbar-width:thin}
+ .navlinks>*{flex:0 0 auto}
+ .navlinks .btn,.navlinks button{font-size:13px;padding:9px 11px}
+ .hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:32px 0 25px}
+ .hero h1{font-size:clamp(30px,8vw,44px);line-height:1.08;overflow-wrap:anywhere}
+ .hero p{font-size:15px;line-height:1.55}
+ .heroart{min-height:190px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .products-layout{grid-template-columns:minmax(0,1fr)}
+ .detailbackdrop{padding:10px;align-items:flex-start;overflow-y:auto}
+ .detailbox{width:100%;max-width:100%;max-height:calc(100dvh - 20px);overflow-y:auto;padding:14px;border-radius:15px}
+ .detailcontent{grid-template-columns:minmax(0,1fr);gap:14px}
+ .detailphoto{min-height:180px}
+ .formgrid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .formgrid .full{grid-column:1}
+ .chat-layout{grid-template-columns:minmax(0,1fr)}
+ .chat-compose{flex-direction:row;align-items:stretch}
+ .chat-compose .btn{flex:0 0 auto}
+ .admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-heading{padding:14px}
+ .admin-dashboard{padding:12px}
+ .panel{padding:13px}
+ table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
+ .footerlinks{gap:10px}
+}
+@media(max-width:420px){
+ .wrap{padding-left:10px;padding-right:10px}
+ .brand .brand-name{font-size:18px}
+ .brand .brand-mark{width:33px;height:33px}
+ .grid{gap:8px}
+ .product .pic{height:105px!important;font-size:38px!important}
+ .product .info{padding:9px!important}
+ .product h3{font-size:13px!important;overflow-wrap:anywhere}
+ .product .price{font-size:16px}
+ .product .btn{font-size:12px;padding:9px 5px}
+ .product-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .products-heading h2{font-size:22px}
+ .category-filter-row{gap:6px;padding:8px}
+ .category-filter-row .chip{font-size:12px;padding:7px 9px}
+ .chat-compose{flex-direction:column}
+ .chat-compose .btn{width:100%}
+ .detailtop{align-items:flex-start}
+ .mall-toast{left:10px;right:10px;bottom:10px}
+}
+
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"MALL OF HADI","url":"https://aaryanmustafa180-debug.github.io/HADI-MALL/","description":"Online shopping for electronics, fashion, shoes, watches and everyday essentials in Pakistan.","areaServed":{"@type":"Country","name":"Pakistan"},"currenciesAccepted":"PKR","paymentAccepted":"Cash on Delivery where available"}</script></head>
 <body><div class="mall-page-loader" id="mallPageLoader"><div><div class="mall-spinner"></div><b>MALL OF HADI</b><div class="muted">Loading store...</div></div></div><div class="mall-toast" id="mallToast" role="status" aria-live="polite"></div>
 <div class="topstrip"><div class="wrap">MALL OF HADI — Great finds, great prices <span>•</span> Cash on Delivery order option</div></div>
