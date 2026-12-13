@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111f"><title>Seller Portal | MALL OF HADI</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--line:#203650;--text:#f3f7ff;--muted:#a9bad0;--blue:#168cff;--cyan:#35c6ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#06101d,#0a1c31 55%,#06101d);color:var(--text);font:16px/1.5 Arial,sans-serif}.wrap{max-width:1050px;margin:auto;padding:24px 18px}.brand{font-size:24px;font-weight:900;letter-spacing:1px}.brand span{color:var(--cyan)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:18px 0}.muted{color:var(--muted);font-size:14px}.field{width:100%;padding:12px;border-radius:10px;border:1px solid #294766;background:#071525;color:white;margin:5px 0 12px}.btn{border:0;border-radius:11px;padding:11px 16px;color:white;background:linear-gradient(100deg,#0875e8,#19b5ef);font-weight:700;cursor:pointer}.secondary{background:#142a43;border:1px solid #294766}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0a1727}.hidden{display:none!important}h1,h2,h3{margin-top:0}label{display:block;font-size:14px;color:var(--muted)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.status{min-height:22px;color:var(--cyan)}img{max-width:100%;border-radius:10px}.pill{padding:4px 9px;border:1px solid #315271;border-radius:99px;font-size:12px;color:var(--cyan)}
+</style></head><body><main class="wrap">
+<div class="row"><div class="brand">MALL <span>OF HADI</span> · SELLER</div><a href="./" style="color:#a9bad0">Customer Store</a></div>
+<section class="panel" id="authPanel"><h1>Private Seller Portal</h1><p class="muted">Yeh portal sirf Admin ki taraf se approved email ke liye hai. Pehle Admin se permission lein. Password aap khud set karein; Admin ko password na dein.</p>
+<div class="grid"><form id="signupForm" class="card"><h3>Create seller login</h3><label>Email (Admin-approved email)</label><input class="field" id="signupEmail" type="email" maxlength="254" required><label>Create your own password</label><input class="field" id="signupPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn" type="submit">Create Account</button><p class="muted">Agar email confirmation on hai to email verify karke neeche login karein.</p></form>
+<form id="loginForm" class="card"><h3>Seller login</h3><label>Email</label><input class="field" id="loginEmail" type="email" required autocomplete="username"><label>Password</label><input class="field" id="loginPassword" type="password" required autocomplete="current-password"><button class="btn" type="submit">Login &amp; Open Store</button></form></div><p class="status" id="authStatus" aria-live="polite"></p></section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="row"><div><h1 id="storeTitle">Your Store</h1><span class="pill">Approved Seller</span><p class="muted" id="sellerEmail"></p><p><a id="storeLink" href="./" style="color:#35c6ff">Open customer store</a></p></div><button class="btn secondary" id="logoutBtn" type="button">Logout</button></div></div>
+<div class="panel"><h2>Add product</h2><form id="productForm" class="grid">
+<div><label>Product name</label><input class="field" id="pName" maxlength="100" required></div><div><label>Category</label><input class="field" id="pCategory" maxlength="40" required placeholder="Electronics, Fashion..."></div>
+<div><label>Price (Rs.)</label><input class="field" id="pPrice" type="number" min="1" step=".01" required></div><div><label>Sale price (optional)</label><input class="field" id="pSale" type="number" min=".01" step=".01"></div>
+<div><label>Stock</label><input class="field" id="pStock" type="number" min="0" step="1" value="1" required></div><div><label>Product image</label><input class="field" id="pImage" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div style="grid-column:1/-1"><label>Description</label><textarea class="field" id="pDescription" rows="3" maxlength="2000"></textarea><button class="btn" type="submit">Publish Product</button></div></form><p class="status" id="productStatus"></p></div>
+<div class="panel"><div class="row"><h2>My products</h2><button class="btn secondary" id="refreshProducts" type="button">Refresh</button></div><div id="myProducts" class="grid"></div></div>
+<div class="panel"><div class="row"><h2>My orders</h2><button class="btn secondary" id="refreshOrders" type="button">Refresh</button></div><div id="myOrders"></div><p class="muted">Order status aur delivery changes Admin manage karega.</p></div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storageKey:'hadi-mall-seller-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let seller=null;
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function enterSeller(){
+ $('authStatus').textContent='Checking Admin approval...';
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){$('authStatus').textContent='Login required.';return;}
+ let {data:profile,error}=await db.from('mall_sellers').select('user_id,email,store_name,store_slug,status').eq('user_id',user.id).maybeSingle();
+ if(!profile){
+  const claim=await db.rpc('claim_hadi_seller_invite');
+  if(claim.error){$('authStatus').textContent=claim.error.message;return;}
+  ({data:profile,error}=await db.from('mall_sellers').select('user_id,email,store_name,store_slug,status').eq('user_id',user.id).single());
+ }
+ if(error||!profile){$('authStatus').textContent=error?.message||'Seller profile not found.';return;}
+ if(profile.status!=='active'){$('authStatus').textContent='Seller access is paused. Contact MALL OF HADI Admin.';return;}
+ seller=profile;$('authPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');
+ $('storeTitle').textContent=profile.store_name;$('sellerEmail').textContent=profile.email;
+ $('storeLink').href='./?store='+encodeURIComponent(profile.store_slug);
+ await Promise.all([loadProducts(),loadOrders()]);
+}
+async function loadProducts(){
+ const box=$('myProducts');box.textContent='Loading...';
+ const {data,error}=await db.from('products').select('id,name,description,price,sale_price,category,stock,image_url').eq('seller_id',seller.user_id).order('created_at',{ascending:false});
+ if(error){box.textContent='Products load error: '+error.message;return;}
+ box.innerHTML=(data||[]).map(p=>'<article class="card">'+(p.image_url?'<img src="'+safe(p.image_url)+'" alt="'+safe(p.name)+'">':'')+'<h3>'+safe(p.name)+'</h3><p class="muted">'+safe(p.category)+' · Rs. '+Number(p.sale_price||p.price).toLocaleString()+' · Stock '+Number(p.stock||0)+'</p><button class="btn secondary" type="button" onclick="deleteProduct('+Number(p.id)+')">Delete</button></article>').join('')||'<p class="muted">Abhi aapki koi product nahi.</p>';
+}
+async function deleteProduct(id){
+ if(!confirm('Is product ko delete karna hai?'))return;
+ const {error}=await db.from('products').delete().eq('id',id).eq('seller_id',seller.user_id);
+ if(error){alert(error.message);return;}await loadProducts();
+}
+async function loadOrders(){
+ const box=$('myOrders');box.textContent='Loading orders...';
+ const {data,error}=await db.from('mall_orders').select('id,order_number,customer_name,phone,address,status,created_at,mall_order_items(product_name,quantity,unit_price,seller_id)').order('created_at',{ascending:false}).limit(100);
+ if(error){box.textContent='Orders load error: '+error.message;return;}
+ const rows=(data||[]).map(o=>({...o,items:(o.mall_order_items||[]).filter(i=>i.seller_id===seller.user_id)})).filter(o=>o.items.length);
+ box.innerHTML=rows.map(o=>'<article class="card"><b>'+safe(o.order_number)+' · '+safe(o.status)+'</b><p>'+safe(o.customer_name)+' · '+safe(o.phone)+'</p><p class="muted">'+safe(o.address)+'</p><p>'+o.items.map(i=>safe(i.product_name)+' × '+Number(i.quantity)+' — Rs. '+Number(i.unit_price).toLocaleString()).join('<br>')+'</p><small class="muted">'+new Date(o.created_at).toLocaleString()+'</small></article>').join('')||'<p class="muted">Abhi koi seller order nahi.</p>';
+}
+$('signupForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('authStatus').textContent='Creating account...';
+ const email=$('signupEmail').value.trim().toLowerCase(),password=$('signupPassword').value;
+ const {data,error}=await db.auth.signUp({email,password});
+ if(error){$('authStatus').textContent=error.message;return;}
+ if(data.session){await enterSeller();}else{$('authStatus').textContent='Account request created. Email verify karein, phir Seller login karein. Sirf Admin-approved email seller access le sakti hai.';}
+});
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('authStatus').textContent='Signing in...';
+ const {error}=await db.auth.signInWithPassword({email:$('loginEmail').value.trim().toLowerCase(),password:$('loginPassword').value});
+ if(error){$('authStatus').textContent=error.message;return;}await enterSeller();
+});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();seller=null;$('dashboard').classList.add('hidden');$('authPanel').classList.remove('hidden');$('authStatus').textContent='Signed out.';});
+$('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();const status=$('productStatus');status.textContent='Saving product...';
+ const price=Number($('pPrice').value),sale=$('pSale').value?Number($('pSale').value):null,stock=Number($('pStock').value);
+ if(sale!==null&&(!Number.isFinite(sale)||sale<=0||sale>=price)){status.textContent='Sale price must be lower than regular price.';return;}
+ const file=$('pImage').files[0];let image_url=null;
+ if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5242880){status.textContent='JPEG, PNG or WebP image up to 5 MB only.';return;}
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path='sellers/'+seller.user_id+'/'+crypto.randomUUID()+'.'+ext;
+  const {error}=await db.storage.from('product-images').upload(path,file,{contentType:file.type});if(error){status.textContent='Image upload: '+error.message;return;}
+  image_url=db.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+ }
+ const payload={seller_id:seller.user_id,name:$('pName').value.trim(),description:$('pDescription').value.trim(),price,sale_price:sale,category:$('pCategory').value.trim(),stock,image_url};
+ const {error}=await db.from('products').insert(payload);
+ if(error){status.textContent='Product save failed: '+error.message;return;}
+ e.target.reset();$('pStock').value='1';status.textContent='Product published.';await loadProducts();
+});
+$('refreshProducts').addEventListener('click',loadProducts);$('refreshOrders').addEventListener('click',loadOrders);
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session)await enterSeller();})();
+</script></body></html>
