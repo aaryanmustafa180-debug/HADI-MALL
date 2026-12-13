@@ -1,4 +1,4 @@
--- HADI MALL: secure COD orders, private tracking, and admin order management
+-- MALL OF HADI: secure COD orders, private tracking, and admin order management
 -- Run this whole file once in Supabase SQL Editor. Do not paste it into the website.
 
 create extension if not exists pgcrypto with schema extensions;
