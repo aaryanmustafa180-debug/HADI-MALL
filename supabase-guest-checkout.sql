@@ -59,9 +59,6 @@ begin
   if length(trim(coalesce(p_province,''))) < 2 or length(p_province) > 100 then
     raise exception 'Please select a province or territory.';
   end if;
-  if length(trim(coalesce(p_postal_code,''))) < 3 or length(p_postal_code) > 20 then
-    raise exception 'Please enter a valid postal code.';
-  end if;
   if length(coalesce(p_notes,'')) > 500 then
     raise exception 'Order notes are too long.';
   end if;
@@ -111,7 +108,7 @@ begin
     trim(p_customer_name), trim(p_phone), trim(p_address),
     nullif(trim(coalesce(p_notes,'')),''),
     v_total, 'COD', 'received', null, lower(trim(p_customer_email)),
-    trim(p_city), trim(p_province), trim(p_postal_code)
+    trim(p_city), trim(p_province), nullif(trim(coalesce(p_postal_code,'')),'')
   ) returning id into v_order_id;
 
   for v_item in select value from jsonb_array_elements(p_items) loop
