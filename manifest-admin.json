@@ -1,9 +1,9 @@
 {
-  "id": "./?admin=1",
+  "id": "./admin.html",
   "name": "HADI MALL Admin",
   "short_name": "HADI Admin",
   "description": "Private administration app for HADI MALL. Admin sign-in required.",
-  "start_url": "./?admin=1",
+  "start_url": "./admin.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
