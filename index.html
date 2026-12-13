@@ -205,6 +205,61 @@ input,select,textarea{min-width:0}
  body{padding-bottom:76px}
 }
 @media(max-width:420px){.brand{font-size:18px}.mobile-menu-toggle{padding:8px 10px}.mobile-market-nav button{font-size:9px}}
+
+/* Final mobile auto-fit corrections */
+@media (max-width: 760px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  body { font-size:14px; line-height:1.45; padding-bottom:70px; }
+  .wrap { width:100%; max-width:100%; padding-left:12px; padding-right:12px; }
+  header { width:100%; }
+  .nav { width:100%; padding:9px 12px; min-height:0; }
+  .brand { gap:8px; white-space:normal; }
+  .brand .brand-name { font-size:clamp(16px,4.5vw,20px); letter-spacing:.3px; }
+  .mobile-menu-toggle { flex:0 0 auto; font-size:13px; }
+  .hero { width:100%; padding:26px 0 20px; gap:14px; }
+  .hero h1 { font-size:clamp(27px,7.5vw,40px); line-height:1.08; }
+  .hero p { font-size:14px; }
+  .heroart { min-height:155px; padding:16px; }
+  .heroart strong { font-size:clamp(30px,8vw,46px); }
+  section { padding:22px 0; }
+  .sectionhead h2, .customer-products .products-heading h2 { font-size:clamp(20px,5.5vw,25px); }
+  .dealbar { padding:15px; gap:10px; }
+  .dealbar h2 { font-size:20px; }
+  .products-promo { min-height:100px; padding:13px; }
+  .products-promo b { font-size:clamp(22px,6vw,30px); }
+  .products-promo strong { font-size:17px; }
+  .customer-products .grid, .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .customer-products .product { min-width:0; }
+  .customer-products .product .pic { height:clamp(95px,28vw,130px); padding:8px; }
+  .customer-products .product .info { padding:9px; }
+  .customer-products .product h3 { font-size:13px; min-height:0; }
+  .customer-products .product .price { font-size:16px; }
+  .customer-products .product .btn { font-size:12px; padding:9px 5px; }
+  .panel, .accountmodalbox, .detailbox { max-width:100%; }
+  .two, .formgrid, .detailcontent { grid-template-columns:minmax(0,1fr); }
+  input, select, textarea, .field { width:100%; min-width:0; font-size:16px; }
+  .products-toolbar { flex-wrap:wrap; }
+  .products-toolbar label { flex-wrap:wrap; }
+  .products-toolbar .field { max-width:100%; min-width:0; }
+  .admin-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mobile-market-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .mobile-market-nav button { min-width:0; font-size:10px; }
+  .mobile-market-nav button span:first-child { font-size:17px; }
+  .mall-toast { left:10px; right:10px; bottom:78px; }
+  table { display:block; width:100%; max-width:100%; overflow-x:auto; }
+}
+@media (max-width: 380px) {
+  .wrap { padding-left:9px; padding-right:9px; }
+  .brand .brand-mark { width:31px; height:31px; font-size:18px; }
+  .brand .brand-name { font-size:16px; }
+  .mobile-menu-toggle { padding:7px 8px; font-size:12px; }
+  .customer-products .grid, .grid { gap:7px; }
+  .customer-products .product .info { padding:7px; }
+  .customer-products .product h3 { font-size:12px; }
+  .customer-products .product .price { font-size:15px; }
+  .mobile-market-nav button { font-size:9px; }
+}
+
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"MALL OF HADI","url":"https://aaryanmustafa180-debug.github.io/HADI-MALL/","description":"Online shopping for electronics, fashion, shoes, watches and everyday essentials in Pakistan.","areaServed":{"@type":"Country","name":"Pakistan"},"currenciesAccepted":"PKR","paymentAccepted":"Cash on Delivery where available"}</script></head>
 <body><div class="mall-page-loader" id="mallPageLoader"><div><div class="mall-spinner"></div><b>MALL OF HADI</b><div class="muted">Loading store...</div></div></div><div class="mall-toast" id="mallToast" role="status" aria-live="polite"></div>
