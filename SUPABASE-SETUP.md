@@ -16,7 +16,9 @@ The website's customer flow is guest checkout. Customers enter their name, email
 5. `supabase-approved-sellers.sql` — adds Admin-created seller invitations, seller-owned product permissions, seller store profiles, and seller visibility into their own order lines. Run after the four required files above.
 6. `supabase-marketplace-chat.sql` — enables product-first customer-to-seller chat before purchase. Run after step 5. No seller self-registration is public: the Admin must first add the seller email and store name. The invited person creates their own password in the private seller portal; never collect or store another person's password in the Admin panel. This migration does not collect CNIC numbers or identity-document images.
 
-The private Seller Portal is `seller.html`; it is not linked from the customer navigation. Share that address only with the person you have approved in Admin. Creating an account there does not create a store unless the email already has an Admin invitation.\n\nThe seller migration adds a `seller_id` to products and order items. Existing Admin-created products remain Admin-owned (seller_id stays null). Existing Admin policies and guest COD checkout are intended to remain in place. After running it, test the SQL policies before enabling real sellers.
+The private Seller Portal is `seller.html`; it is not linked from the customer navigation. Share that address only with the person you have approved in Admin. Creating an account there does not create a store unless the email already has an Admin invitation.
+
+The seller migration adds a `seller_id` to products and order items. Existing Admin-created products remain Admin-owned (seller_id stays null). Existing Admin policies and guest COD checkout are intended to remain in place. After running it, test the SQL policies before enabling real sellers.
 
 ## Optional / legacy signed-in features
 
