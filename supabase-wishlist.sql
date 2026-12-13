@@ -1,4 +1,4 @@
--- HADI MALL customer wishlist cloud sync
+-- MALL OF HADI customer wishlist cloud sync
 -- Run once in Supabase SQL Editor. This creates a private per-customer wishlist.
 create table if not exists public.customer_wishlist (
   user_id uuid not null references auth.users(id) on delete cascade,
