@@ -1,0 +1,20 @@
+{
+  "id": "./?admin=1",
+  "name": "HADI MALL Admin",
+  "short_name": "HADI Admin",
+  "description": "Private administration app for HADI MALL. Admin sign-in required.",
+  "start_url": "./?admin=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "icons": [
+    {
+      "src": "./icons/hadi-mall.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
