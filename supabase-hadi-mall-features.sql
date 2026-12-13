@@ -65,7 +65,7 @@ declare
   v_tracking_token text;
 begin
   if auth.uid() is null then
-    raise exception 'Please verify your email and sign in before placing an order.';
+    raise exception 'Please sign in before placing an order.';
   end if;
   if lower(trim(coalesce(p_customer_email,''))) <> lower(coalesce(auth.jwt()->>'email','')) then
     raise exception 'Customer email must match your signed-in verified email.';
