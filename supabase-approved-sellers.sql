@@ -173,3 +173,63 @@ create policy "Sellers upload own product images" on storage.objects
     and exists (select 1 from public.mall_sellers s
       where s.user_id=auth.uid() and s.status='active')
   );
+
+-- Rebuild products RLS so an old permissive policy cannot allow public or
+-- unapproved product writes. Admin-owned products (seller_id IS NULL) stay public.
+do $$
+declare pol record;
+begin
+  for pol in
+    select policyname from pg_policies
+    where schemaname='public' and tablename='products'
+  loop
+    execute format('drop policy %I on public.products',pol.policyname);
+  end loop;
+end $$;
+
+alter table public.products enable row level security;
+
+create policy "Public view admin and active seller products" on public.products
+  for select to anon, authenticated using (
+    seller_id is null or exists (
+      select 1 from public.mall_sellers s
+      where s.user_id=products.seller_id and s.status='active'
+    )
+  );
+
+create policy "Admins manage all products" on public.products
+  for all to authenticated using (public.is_admin())
+  with check (public.is_admin());
+
+create policy "Active sellers add own products" on public.products
+  for insert to authenticated with check (
+    seller_id=auth.uid() and exists (
+      select 1 from public.mall_sellers s
+      where s.user_id=auth.uid() and s.status='active'
+    )
+  );
+
+create policy "Active sellers update own products" on public.products
+  for update to authenticated using (
+    seller_id=auth.uid() and exists (
+      select 1 from public.mall_sellers s
+      where s.user_id=auth.uid() and s.status='active'
+    )
+  ) with check (
+    seller_id=auth.uid() and exists (
+      select 1 from public.mall_sellers s
+      where s.user_id=auth.uid() and s.status='active'
+    )
+  );
+
+create policy "Active sellers delete own products" on public.products
+  for delete to authenticated using (
+    seller_id=auth.uid() and exists (
+      select 1 from public.mall_sellers s
+      where s.user_id=auth.uid() and s.status='active'
+    )
+  );
+
+revoke insert,update,delete on public.products from public,anon;
+grant select on public.products to anon,authenticated;
+grant insert,update,delete on public.products to authenticated;
