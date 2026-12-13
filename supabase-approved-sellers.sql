@@ -36,11 +36,16 @@ drop policy if exists "Sellers view own seller profile" on public.mall_sellers;
 create policy "Sellers view own seller profile" on public.mall_sellers
   for select to authenticated using (user_id = auth.uid());
 
+drop policy if exists "Admins manage seller profiles" on public.mall_sellers;
+create policy "Admins manage seller profiles" on public.mall_sellers
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 revoke all on public.mall_seller_invites from public, anon, authenticated;
 grant select, insert, update, delete on public.mall_seller_invites to authenticated;
 
 revoke all on public.mall_sellers from public, anon, authenticated;
-grant select on public.mall_sellers to anon, authenticated;
+grant select, update on public.mall_sellers to authenticated;
+grant select on public.mall_sellers to anon;
 
 create or replace function public.admin_invite_hadi_seller(p_email text, p_store_name text)
 returns bigint
