@@ -10,6 +10,12 @@ This guide matches the current **guest-checkout** website. Back up your Supabase
 
 The website's customer flow is guest checkout. Customers enter their name, email, phone and address at checkout. If they tick **Remember my details on this device**, the browser stores those details locally on that device. The store receives order details when an order is submitted.
 
+## Approved seller marketplace (new)
+
+5. `supabase-approved-sellers.sql` — adds Admin-created seller invitations, seller-owned product permissions, seller store profiles, and seller visibility into their own order lines. Run after the four required files above. No seller self-registration is public: the Admin must first add the seller email and store name. The invited person creates their own password in the private seller portal; never collect or store another person's password in the Admin panel. This migration does not collect CNIC numbers or identity-document images.
+
+The seller migration adds a `seller_id` to products and order items. Existing Admin-created products remain Admin-owned (seller_id stays null). Existing Admin policies and guest COD checkout are intended to remain in place. After running it, test the SQL policies before enabling real sellers.
+
 ## Optional / legacy signed-in features
 
 The current guest customer flow does not use customer accounts, saved cloud address books, account order history, cloud wishlists, or signed-in customer chat. The website may still show local wishlist items and public product ratings. These optional SQL files are for older signed-in customer features and are not required for guest checkout:
@@ -26,7 +32,7 @@ Do not run the old `supabase-passwordless-*.sql` files for the current guest-onl
 
 - Keep admin authentication enabled for the store administrator only. The customer side does not need customer email verification.
 - Keep the existing `product-images` Storage bucket.
-- Product and banner uploads should remain restricted to authenticated admins using the existing `is_admin()` policy.
+- Admin product and banner uploads should remain restricted to authenticated admins using the existing `is_admin()` policy. The approved-seller migration separately allows an active invited seller to upload only into their own `sellers/<user-id>/` folder.
 - Never put a Supabase service-role key in `index.html` or share passwords, OTPs, or secret keys in chat.
 - Admin order/customer data must remain protected by Row Level Security. Never grant anonymous users direct table access to customer orders or order items; guest checkout uses the restricted RPC and private tracking RPC.
 
