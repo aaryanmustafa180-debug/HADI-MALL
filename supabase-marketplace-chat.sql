@@ -47,7 +47,7 @@ declare v_seller uuid;v_name text;v_chat bigint;
 begin
  if length(trim(coalesce(p_customer_name,''))) not between 2 and 100 then raise exception 'Enter your name.';end if;
  if length(trim(coalesce(p_customer_email,''))) not between 5 and 254
-   or p_customer_email !~* '^[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}$' then raise exception 'Enter a valid email.';end if;
+   or position('@' in p_customer_email)=0 or position('.' in split_part(p_customer_email,'@',2))=0 then raise exception 'Enter a valid email.';end if;
  if length(coalesce(p_guest_token,''))<>64 then raise exception 'Chat session invalid. Please reopen chat.';end if;
  select p.seller_id,p.name into v_seller,v_name from public.products p where p.id=p_product_id;
  if not found then raise exception 'Product not found.';end if;
