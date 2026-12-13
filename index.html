@@ -518,7 +518,7 @@ async function sendAdminChatMessage(e){
  if(error){document.getElementById('adminChatStatus').textContent=error.message;return;}
  input.value='';document.getElementById('adminChatStatus').textContent='Reply sent.';await loadAdminChatMessages();
 }
-setInterval(()=>{if(activeCustomerChatId&&document.getElementById('customerChatModal')?.classList.contains('open'))loadCustomerChatMessages();if(activeAdminChatId)loadAdminChatMessages();},7000);
+setInterval(()=>{if(activeCustomerChatId&&document.getElementById('customerChatModal')?.classList.contains('open'))loadCustomerChatMessages();if(activeAdminChatId)loadAdminChatMessages();if(activeAdminMarketplaceChatId)loadAdminMarketplaceChatMessages();},7000);
 
 adminDb.auth.onAuthStateChange(()=>{setTimeout(verifyMallAdmin,0);});
 loadMallProducts();verifyMallAdmin();loadMallRatings();loadHomepageBanner();renderWishlist();window.addEventListener("load",()=>{document.getElementById("mallPageLoader")?.classList.add("hide");setTimeout(()=>document.getElementById("mallPageLoader")?.remove(),350);});setTimeout(()=>document.getElementById("mallPageLoader")?.classList.add("hide"),4500);
