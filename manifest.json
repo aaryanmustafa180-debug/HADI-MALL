@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "HADI MALL - Shop Everything",
-  "short_name": "HADI MALL",
+  "name": "MALL OF HADI - Shop Everything",
+  "short_name": "MALL OF HADI",
   "description": "Shop electronics, fashion, shoes, watches and everyday essentials.",
   "start_url": "./",
   "scope": "./",
@@ -12,13 +12,13 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icons/hadi-admin-192.png",
+      "src": "./icons/hadi-mall-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/hadi-admin-512.png",
+      "src": "./icons/hadi-mall-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
