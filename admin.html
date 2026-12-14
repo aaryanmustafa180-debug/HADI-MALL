@@ -54,7 +54,7 @@ if('serviceWorker' in navigator){
 }
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
-const db=const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let isAdmin=false,products=[],orders=[],customers=[],activeChat=null,editingId=null,lastGeneratedSku='';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
