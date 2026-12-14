@@ -332,6 +332,13 @@ header{box-shadow:0 8px 28px #0003}
 .product-count{font-size:13px;color:#c5dcf2}
 @media(max-width:850px){.hero{padding-top:32px}.heroart{min-height:220px}.searchrow{max-width:none}}
 @media(max-width:480px){.brand-name{font-size:19px}.topstrip{font-size:11px}.hero-quicklinks{gap:7px}.hero-quicklinks a{font-size:12px;padding:7px 10px}}
+
+/* PUBLIC CUSTOMER STORE: never render the embedded admin panel here.
+   Admin management is available only on the separate admin.html page. */
+#admin{display:none!important}
+body.admin-mode main.wrap>section:not(#admin){display:block!important}
+body.admin-mode #installMallApp{display:block!important}
+body.admin-mode footer{display:block!important}
 </style>
 
 /* HADI MALL customer storefront: Daraz-inspired shopping layout */
