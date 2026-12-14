@@ -5,7 +5,7 @@
 @media print{body{background:white;color:black}.no-print,#appHeader,#salesPanel{display:none!important}#receipt{display:block!important;color:black;background:white;border:0;margin:0;padding:0}#receipt *{color:black!important}.wrap{padding:0}.panel{border:0;background:white;padding:0}.receipt-head{text-align:center}}
 </style></head><body><main class="wrap">
 <div id="login" class="panel login"><div class="brand">HADI <span>MALL</span> POS</div><p class="muted">Private admin access required.</p><form id="loginForm"><p>Email</p><input id="email" class="field" type="email" required autocomplete="username"><p>Password</p><input id="password" class="field" type="password" required autocomplete="current-password"><p><button class="btn">Sign in</button></p></form><p id="loginStatus" class="status"></p><a href="./admin.html">Back to Admin</a></div>
-<div id="app" class="hidden"><header id="appHeader" class="top"><div><div class="brand">HADI <span>MALL</span> / POS BILLING</div><div id="identity" class="muted"></div></div><div class="actions no-print"><a class="btn alt" href="./pos.html">POS Billing</a><a class="btn alt" href="./pos.html#billingHistory">Billing History</a><a class="btn alt" href="./pos.html#addBook">Add Book</a><a class="btn alt" href="./pos.html#stockPurchases">Stock In</a><a class="btn alt" href="./admin.html">Admin</a><button id="logout" class="btn danger">Logout</button></div></header>
+<div id="app" class="hidden"><header id="appHeader" class="top"><div><div class="brand">HADI <span>MALL</span> / POS BILLING</div><div id="identity" class="muted"></div></div><div class="actions no-print"><a class="btn alt" href="./pos.html">POS Billing</a><a class="btn alt" href="./billing-history.html">Billing History</a><a class="btn alt" href="./add-book.html">Add Book</a><a class="btn alt" href="./stock-in.html">Stock In</a><a class="btn alt" href="./admin.html">Admin</a><button id="logout" class="btn danger">Logout</button></div></header>
 <div class="grid"><section><div class="panel no-print"><h2>Scan product barcode</h2><p class="muted">Scanner ko USB se connect karein, phir barcode scan karein. Har scan quantity mein 1 add karega.</p><input id="barcode" class="field scan" placeholder="Barcode / Product SKU scan karein" autocomplete="off"><p id="scanStatus" class="status"></p></div>
 <div class="panel no-print"><h3>Customer Details</h3><div class="fields"><input id="customerName" class="field" placeholder="Customer name" maxlength="120"><input id="customerPhone" class="field" placeholder="Phone (optional)" maxlength="30"></div></div><div class="panel"><div class="bar"><h2>Current Bill</h2><button id="clearCart" class="btn alt no-print">Clear Bill</button></div><div id="cart"><p class="muted">Abhi bill khaali hai.</p></div><div class="bar"><b>Total</b><span id="total" class="total">Rs. 0</span></div><div class="actions no-print"><button id="completeSale" class="btn">Complete Sale & Print Bill</button></div><p id="saleStatus" class="status no-print"></p></div></section>
 <section><div class="panel no-print"><h2>Quick product search</h2><input id="search" class="field" placeholder="Product name ya SKU"><div id="searchResults"></div></div>
@@ -51,7 +51,9 @@ verify().then(async()=>{await loadPurchases();await loadLedger();});
  const ids=['billingHistory','addBook','stockPurchases'];
  function setView(){
   const hash=location.hash.replace('#','');
-  const active=ids.includes(hash)?hash:'pos';
+  const page=location.pathname.split('/').pop();
+  const pageView={'billing-history.html':'billingHistory','add-book.html':'addBook','stock-in.html':'stockPurchases'};
+  const active=ids.includes(hash)?hash:(pageView[page]||'pos');
   document.querySelectorAll('.grid > section > .panel').forEach(panel=>{
    const id=panel.id;
    const page=ids.includes(id)?id:'pos';
