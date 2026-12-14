@@ -109,3 +109,37 @@ begin
     alter publication supabase_realtime add table public.mall_support_messages;
   end if;
 end $$;
+
+
+-- Guest customer support inbox: no customer account or login required.
+create table if not exists public.mall_guest_support_messages (
+  id uuid primary key default gen_random_uuid(),
+  customer_name text not null check (char_length(customer_name) between 2 and 100),
+  customer_email text not null check (char_length(customer_email) between 5 and 254),
+  customer_phone text not null check (char_length(customer_phone) between 7 and 30),
+  message text not null check (char_length(message) between 2 and 2000),
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists mall_guest_support_messages_created_idx
+  on public.mall_guest_support_messages(created_at desc);
+alter table public.mall_guest_support_messages enable row level security;
+drop policy if exists "Anyone can send a support message" on public.mall_guest_support_messages;
+create policy "Anyone can send a support message"
+on public.mall_guest_support_messages for insert to anon, authenticated
+with check (
+  char_length(customer_name) between 2 and 100
+  and char_length(customer_email) between 5 and 254
+  and char_length(customer_phone) between 7 and 30
+  and char_length(message) between 2 and 2000
+);
+drop policy if exists "Admins can read guest support inbox" on public.mall_guest_support_messages;
+create policy "Admins can read guest support inbox"
+on public.mall_guest_support_messages for select to authenticated
+using (public.is_admin());
+drop policy if exists "Admins can update guest support inbox" on public.mall_guest_support_messages;
+create policy "Admins can update guest support inbox"
+on public.mall_guest_support_messages for update to authenticated
+using (public.is_admin()) with check (public.is_admin());
+grant insert on public.mall_guest_support_messages to anon, authenticated;
+grant select, update on public.mall_guest_support_messages to authenticated;
