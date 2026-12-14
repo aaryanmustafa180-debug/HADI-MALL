@@ -24,9 +24,9 @@
 <section id="banner" class="section"><div class="heading"><h1>Homepage Sale Banner</h1></div><div class="panel"><p class="muted">Upload a banner image to update the customer homepage sale banner.</p><form id="bannerForm"><input class="field" id="bannerFile" type="file" accept="image/jpeg,image/png,image/webp" required><button class="btn" style="margin-top:12px">Upload & Publish Banner</button></form><p id="bannerStatus" class="status"></p></div></section>
 </main></div></div>
 <script>
-const URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
+const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4';
-const db=window.supabase.createClient(URL,KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let isAdmin=false,products=[],orders=[],customers=[],activeChat=null,editingId=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
