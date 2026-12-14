@@ -339,6 +339,11 @@ header{box-shadow:0 8px 28px #0003}
 body.admin-mode main.wrap>section:not(#admin){display:block!important}
 body.admin-mode #installMallApp{display:block!important}
 body.admin-mode footer{display:block!important}
+/* FINAL CUSTOMER-ONLY GUARD: embedded admin is never displayed on index.html,
+   even if an old admin session exists in this browser. Use admin.html instead. */
+body #admin, body.admin-mode #admin{display:none!important}
+body.admin-mode main.wrap>section:not(#admin){display:block!important}
+body.admin-mode #installMallApp, body.admin-mode footer{display:block!important}
 </style>
 
 /* HADI MALL customer storefront: Daraz-inspired shopping layout */
@@ -552,7 +557,7 @@ async function loadMallProducts(){
   try{renderCart();renderAdminProducts();}catch(renderError){console.error('MALL OF HADI error display failed:',renderError);}
  }
 }
-function setAdminView(v){document.body.classList.toggle('admin-mode',Boolean(v));document.getElementById('adminLogin').classList.toggle('hidden',v);document.getElementById('adminTools').classList.toggle('hidden',!v);if(v){document.getElementById('admin')?.scrollIntoView({behavior:'instant',block:'start'});}}
+function setAdminView(v){document.body.classList.remove('admin-mode');document.getElementById('adminLogin').classList.add('hidden');document.getElementById('adminTools').classList.add('hidden');}
 let mallOrdersCache=[];let mallOrdersFilter='all';
 function renderAdminDashboard(){const orders=mallOrdersCache||[];const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};put('metricOrders',orders.length);put('metricPending',orders.filter(o=>o.status==='received').length);put('metricCompleted',orders.filter(o=>o.status==='delivered').length);put('metricSales',money(orders.reduce((sum,o)=>sum+Number(o.total||0)+Number(o.delivery_charge||0),0)));}
 function filterMallOrders(filter){mallOrdersFilter=filter;document.querySelectorAll('.order-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));renderMallOrders();}
