@@ -15,7 +15,7 @@ const json = (body: unknown, status = 200) =>
 const escapeHtml = (value: unknown) =>
   String(value ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[c] as string);
+  } as Record<string, string>)[c]);
 
 const money = (value: unknown) =>
   "Rs. " + Number(value ?? 0).toLocaleString("en-PK", { maximumFractionDigits: 2 });
@@ -88,9 +88,10 @@ Deno.serve(async (req) => {
         .select("id,order_number,customer_name,customer_email,total,delivery_charge,delivery_charge_status,payment_method")
         .eq("id", orderId).single();
       if (error || !data?.customer_email) return json({ error: "Order email address not found." }, 404);
-      if (data.delivery_charge_status !== "pending_approval" && data.delivery_charge_status !== "approval_required") {
-        // Continue only when the database has a charge set; status names can vary across installed SQL versions.
-        if (data.delivery_charge == null) return json({ error: "Delivery charge has not been saved." }, 409);
+      // Match the live schema in supabase-hadi-mall-features.sql.
+      // The email is sent only after the admin RPC marks the charge for customer approval.
+      if (data.delivery_charge_status !== "awaiting_customer" || data.delivery_charge == null) {
+        return json({ error: "Delivery charge has not been saved for customer approval." }, 409);
       }
       order = data;
       subject = "HADI MALL — delivery charges and final total";
