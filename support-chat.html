@@ -50,7 +50,7 @@ function renderMessages(rows){$('messages').innerHTML=rows.length?rows.map(m=>'<
 async function loadMessages(){if(!chatId||refreshing)return;refreshing=true;const {data,error}=await db.from('mall_support_messages').select('id,sender_id,sender_role,message,created_at').eq('chat_id',chatId).order('created_at',{ascending:true}).limit(300);refreshing=false;if(error){status('Messages load nahi huay: '+error.message,true);return;}renderMessages(data||[]);}
 async function startChat(){
  const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;
- if(!session){$('connectionStatus').textContent='Sign in required';status('Chat use karne ke liye pehle MALL OF HADI account mein sign in karein.');$('messages').innerHTML='<div class="notice">Please sign in to your customer account first.<br><a style="color:#6ccaff" href="./index.html#account">Open Customer Login</a></div>';return;}
+ if(!session){$('connectionStatus').textContent='Sign in required';status('Chat use karne ke liye pehle MALL OF HADI account mein sign in karein.');$('messages').innerHTML='<div class="notice">Please sign in to your customer account first.<br><a style="color:#6ccaff" href="./index.html">Go to Store and sign in</a></div>';return;}
  const user=session.user;
  let {data:chat,error:findError}=await db.from('mall_support_chats').select('id').eq('customer_id',user.id).maybeSingle();
  if(findError)throw findError;
