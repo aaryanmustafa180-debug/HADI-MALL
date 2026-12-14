@@ -479,12 +479,25 @@ async function submitProductRating(event,id){event.preventDefault();if(!customer
 
 let mallAdmin=false;let mallEditingId=null;
 async function loadMallProducts(){
- let {data,error}=await mallDb.from('products').select('id,name,description,price,sale_price,category,image_url,stock').order('created_at',{ascending:false});
- if(error&&/column|sale_price/i.test(error.message||'')){({data,error}=await mallDb.from('products').select('id,name,description,price,category,image_url,stock').order('created_at',{ascending:false}));}
- if(error){mallProductsLoadError=error.message||'Unknown database error';console.warn('Products load error:',error.message);renderProducts();renderCart();renderAdminProducts();return;}
- mallProductsLoaded=true;mallProductsLoadError='';
- products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,desc:p.description||'',price:Number(p.price),sale_price:p.sale_price==null?null:Number(p.sale_price),category:p.category,icon:'🛍️',image_url:p.image_url||'',stock:Number(p.stock??0)})));renderProducts();renderCart();renderWishlist();
- renderAdminProducts();
+ mallProductsLoaded=false;mallProductsLoadError='';renderProducts();renderCart();
+ try{
+  if(!window.supabase||!mallDb)throw new Error('Store database client did not start. Please refresh the page.');
+  const request=mallDb.from('products').select('id,name,description,price,sale_price,category,image_url,stock').order('created_at',{ascending:false});
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Store connection timed out. Check internet/Supabase connection and refresh.')),12000));
+  let {data,error}=await Promise.race([request,timeout]);
+  if(error&&/column|sale_price/i.test(error.message||'')){
+   const fallback=mallDb.from('products').select('id,name,description,price,category,image_url,stock').order('created_at',{ascending:false});
+   ({data,error}=await fallback);
+  }
+  if(error)throw error;
+  mallProductsLoaded=true;mallProductsLoadError='';
+  products.splice(0,products.length,...(data||[]).map(p=>({id:p.id,name:p.name,desc:p.description||'',price:Number(p.price),sale_price:p.sale_price==null?null:Number(p.sale_price),category:p.category,icon:'🛍️',image_url:p.image_url||'',stock:Number(p.stock??0)})));
+  renderProducts();renderCart();renderWishlist();renderAdminProducts();
+ }catch(error){
+  mallProductsLoaded=false;mallProductsLoadError=error?.message||String(error)||'Unknown database error';
+  console.error('MALL OF HADI product catalogue failed:',error);
+  renderProducts();renderCart();renderAdminProducts();
+ }
 }
 function setAdminView(v){document.body.classList.toggle('admin-mode',Boolean(v));document.getElementById('adminLogin').classList.toggle('hidden',v);document.getElementById('adminTools').classList.toggle('hidden',!v);if(v){document.getElementById('admin')?.scrollIntoView({behavior:'instant',block:'start'});}}
 let mallOrdersCache=[];let mallOrdersFilter='all';
