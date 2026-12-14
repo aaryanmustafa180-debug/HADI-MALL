@@ -1,7 +1,7 @@
 {
   "id": "./admin.html",
   "name": "MALL OF HADI Admin",
-  "short_name": "HADI Admin",
+  "short_name": "MOH Admin",
   "description": "Private administration app for MALL OF HADI. Admin sign-in required.",
   "start_url": "./admin.html",
   "scope": "./",
