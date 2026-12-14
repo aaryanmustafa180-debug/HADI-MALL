@@ -486,18 +486,18 @@ async function submitProductRating(event,id){event.preventDefault();if(!customer
 let mallAdmin=false;let mallEditingId=null;
 async function loadMallProducts(){
  mallProductsLoaded=false;mallProductsLoadError='';renderProducts();renderCart();
+ const withTimeout=(promise)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Store connection timed out after 12 seconds. Please refresh and check your internet connection.')),12000))]);
  try{
   if(!window.supabase||!mallDb)throw new Error('Store database client did not start. Please refresh the page.');
-  const request=mallDb.from('products').select('id,name,description,price,sale_price,category,image_url,stock').order('created_at',{ascending:false});
-  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Store connection timed out. Check internet/Supabase connection and refresh.')),12000));
-  let {data,error}=await Promise.race([request,timeout]);
-  if(error&&/column|sale_price/i.test(error.message||'')){
-   const fallback=mallDb.from('products').select('id,name,description,price,category,image_url,stock').order('created_at',{ascending:false});
-   ({data,error}=await fallback);
+  let result=await withTimeout(mallDb.from('products').select('id,name,description,price,sale_price,category,image_url,stock').order('created_at',{ascending:false}));
+  if(result.error){
+   console.warn('Full product query failed; trying basic public catalogue query:',result.error.message);
+   result=await withTimeout(mallDb.from('products').select('id,name,description,price,category,image_url,stock'));
   }
-  if(error)throw error;
+  if(result.error)throw result.error;
+  const rows=Array.isArray(result.data)?result.data:[];
   mallProductsLoaded=true;mallProductsLoadError='';
-  products.splice(0,products.length,...(data||[]).map(p=>({id:p.id,name:p.name,desc:p.description||'',price:Number(p.price),sale_price:p.sale_price==null?null:Number(p.sale_price),category:p.category,icon:'🛍️',image_url:p.image_url||'',stock:Number(p.stock??0)})));
+  products.splice(0,products.length,...rows.map(p=>({id:p.id,name:p.name,desc:p.description||'',price:Number(p.price),sale_price:p.sale_price==null?null:Number(p.sale_price),category:p.category||'Other',icon:'🛍️',image_url:p.image_url||'',stock:Number(p.stock??0)})));
   renderProducts();renderCart();renderWishlist();renderAdminProducts();
  }catch(error){
   mallProductsLoaded=false;mallProductsLoadError=error?.message||String(error)||'Unknown database error';
