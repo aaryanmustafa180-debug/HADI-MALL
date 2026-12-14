@@ -22,6 +22,25 @@ create table if not exists public.mall_support_messages (
 create index if not exists mall_support_messages_chat_created_idx
   on public.mall_support_messages(chat_id, created_at);
 
+create or replace function public.touch_mall_support_chat_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  update public.mall_support_chats
+  set updated_at = now()
+  where id = new.chat_id;
+  return new;
+end;
+$;
+
+drop trigger if exists mall_support_messages_touch_chat on public.mall_support_messages;
+create trigger mall_support_messages_touch_chat
+after insert on public.mall_support_messages
+for each row execute function public.touch_mall_support_chat_updated_at();
+
 alter table public.mall_support_chats enable row level security;
 alter table public.mall_support_messages enable row level security;
 
