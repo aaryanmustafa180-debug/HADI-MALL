@@ -54,28 +54,7 @@ if('serviceWorker' in navigator){
 }
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
-const db=// Shared browser-session auth: one login works across HADI MALL admin pages/tabs.
-const authCookieName='hadi-mall-admin-auth';
-const authStorage={
-  getItem(key){
-    const prefix=encodeURIComponent(key)+'=';
-    const part=document.cookie.split('; ').find(x=>x.startsWith(prefix));
-    return part?decodeURIComponent(part.slice(prefix.length)):null;
-  },
-  setItem(key,value){
-    document.cookie=encodeURIComponent(key)+'='+encodeURIComponent(value)+'; Path=/; SameSite=Lax; Secure';
-  },
-  removeItem(key){
-    document.cookie=encodeURIComponent(key)+'=; Path=/; Max-Age=0; SameSite=Lax; Secure';
-  }
-};
-// Migrate an existing login from the old per-tab session storage once.
-try{
-  const legacy=window.sessionStorage.getItem(authCookieName);
-  if(legacy&&!authStorage.getItem(authCookieName)) authStorage.setItem(authCookieName,legacy);
-  if(legacy) window.sessionStorage.removeItem(authCookieName);
-}catch(e){}
-const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:authCookieName,storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const db=const db=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let isAdmin=false,products=[],orders=[],customers=[],activeChat=null,editingId=null,lastGeneratedSku='';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
