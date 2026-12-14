@@ -486,7 +486,7 @@ async function loadMallProducts(){
  products.splice(0,products.length,...data.map(p=>({id:p.id,name:p.name,desc:p.description||'',price:Number(p.price),sale_price:p.sale_price==null?null:Number(p.sale_price),category:p.category,icon:'🛍️',image_url:p.image_url||'',stock:Number(p.stock??0)})));renderProducts();renderCart();renderWishlist();
  renderAdminProducts();
 }
-function setAdminView(v){document.getElementById('adminLogin').classList.toggle('hidden',v);document.getElementById('adminTools').classList.toggle('hidden',!v);}
+function setAdminView(v){document.body.classList.toggle('admin-mode',Boolean(v));document.getElementById('adminLogin').classList.toggle('hidden',v);document.getElementById('adminTools').classList.toggle('hidden',!v);if(v){document.getElementById('admin')?.scrollIntoView({behavior:'instant',block:'start'});}}
 let mallOrdersCache=[];let mallOrdersFilter='all';
 function renderAdminDashboard(){const orders=mallOrdersCache||[];const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};put('metricOrders',orders.length);put('metricPending',orders.filter(o=>o.status==='received').length);put('metricCompleted',orders.filter(o=>o.status==='delivered').length);put('metricSales',money(orders.reduce((sum,o)=>sum+Number(o.total||0)+Number(o.delivery_charge||0),0)));}
 function filterMallOrders(filter){mallOrdersFilter=filter;document.querySelectorAll('.order-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===filter));renderMallOrders();}
