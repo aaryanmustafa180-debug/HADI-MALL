@@ -333,6 +333,44 @@ header{box-shadow:0 8px 28px #0003}
 @media(max-width:850px){.hero{padding-top:32px}.heroart{min-height:220px}.searchrow{max-width:none}}
 @media(max-width:480px){.brand-name{font-size:19px}.topstrip{font-size:11px}.hero-quicklinks{gap:7px}.hero-quicklinks a{font-size:12px;padding:7px 10px}}
 </style>
+
+/* HADI MALL customer storefront: Daraz-inspired shopping layout */
+body:not(.admin-mode) .customer-products{padding:30px 0 18px!important}
+body:not(.admin-mode) .customer-products .products-heading{padding:0 2px 14px;border-bottom:1px solid #dce6f3}
+body:not(.admin-mode) .customer-products .products-heading h2{font-size:clamp(25px,3vw,32px);letter-spacing:-.5px}
+body:not(.admin-mode) .customer-products .products-layout{grid-template-columns:220px minmax(0,1fr);gap:18px}
+body:not(.admin-mode) .customer-products .category-sidebar{border-radius:10px;box-shadow:0 3px 14px #122d5010}
+body:not(.admin-mode) .customer-products .category-sidebar h3{background:#0b4da2;font-size:16px}
+body:not(.admin-mode) .customer-products .products-promo{min-height:118px;border-radius:10px;background:linear-gradient(105deg,#082b62,#075fc1 70%,#087fe0);padding:18px 24px}
+body:not(.admin-mode) .customer-products .products-toolbar{border-radius:8px;background:#fff;border-color:#e0e8f2;margin:12px 0}
+body:not(.admin-mode) .customer-products .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+body:not(.admin-mode) .customer-products .product{border-radius:9px;box-shadow:0 2px 9px #102e5010;transition:transform .16s ease,box-shadow .16s ease}
+body:not(.admin-mode) .customer-products .product:hover{transform:translateY(-3px);box-shadow:0 7px 18px #102e5020}
+body:not(.admin-mode) .customer-products .product .pic{height:170px;background:#f7faff;border-bottom:1px solid #edf2f8;padding:10px}
+body:not(.admin-mode) .customer-products .product .info{padding:11px}
+body:not(.admin-mode) .customer-products .product h3{font-size:14px;min-height:36px}
+body:not(.admin-mode) .customer-products .product .price{font-size:18px;color:#e53935}
+body:not(.admin-mode) .customer-products .product-actions{display:grid;grid-template-columns:1fr;gap:7px}
+body:not(.admin-mode) .customer-products .product-actions .btn{border-radius:7px;margin:0;padding:9px 8px}
+body:not(.admin-mode) .customer-products .product-actions .smallbtn{border-radius:7px;background:#f2f7ff;color:#174b8b;border:1px solid #d6e4f5}
+body:not(.admin-mode) .customer-products .product-count{border-radius:7px}
+@media(max-width:1100px){
+ body:not(.admin-mode) .customer-products .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ body:not(.admin-mode) .customer-products .products-layout{grid-template-columns:minmax(0,1fr)}
+ body:not(.admin-mode) .customer-products .category-sidebar{position:static}
+ body:not(.admin-mode) .customer-products .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ body:not(.admin-mode) .customer-products .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ body:not(.admin-mode) .customer-products .product .pic{height:135px}
+ body:not(.admin-mode) .customer-products .products-promo{min-height:100px;padding:14px}
+ body:not(.admin-mode) .customer-products .products-toolbar{align-items:flex-start;flex-direction:column}
+ body:not(.admin-mode) .customer-products .products-toolbar label{width:100%;justify-content:space-between}
+ body:not(.admin-mode) .customer-products .products-toolbar .field{min-width:0}
+}
+
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"MALL OF HADI","url":"https://aaryanmustafa180-debug.github.io/HADI-MALL/","description":"Online shopping for electronics, fashion, shoes, watches and everyday essentials in Pakistan.","areaServed":{"@type":"Country","name":"Pakistan"},"currenciesAccepted":"PKR","paymentAccepted":"Cash on Delivery where available"}</script><link id="hadiAppManifest" rel="manifest" href="./manifest.json"><script>(function(){if(new URLSearchParams(location.search).get('admin')==='1'){document.getElementById('hadiAppManifest').setAttribute('href','./manifest-admin.json');document.documentElement.classList.add('hadi-admin-app');}})();</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MALL OF HADI"><link rel="apple-touch-icon" sizes="192x192" href="./icons/hadi-admin-192.png"></head>
 <body><div class="mall-page-loader" id="mallPageLoader"><div><div class="mall-spinner"></div><b>MALL OF HADI</b><div class="muted">Loading store...</div></div></div><div class="mall-toast" id="mallToast" role="status" aria-live="polite"></div>
 <div class="topstrip"><div class="wrap">MALL OF HADI — Great finds, great prices <span>•</span> Cash on Delivery order option</div></div>
