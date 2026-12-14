@@ -27,14 +27,14 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $$
 begin
   update public.mall_support_chats
   set updated_at = now()
   where id = new.chat_id;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists mall_support_messages_touch_chat on public.mall_support_messages;
 create trigger mall_support_messages_touch_chat
