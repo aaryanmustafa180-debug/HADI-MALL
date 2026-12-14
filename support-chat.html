@@ -29,39 +29,36 @@
 </head>
 <body>
 <div class="chat-app">
-<header class="top"><div><div class="brand">HADI <span>MALL</span> CHAT</div><div class="sub">Private customer support</div></div><a href="./index.html">Back to Store</a></header>
-<main class="chat-main">
-<div class="chat-head"><div class="avatar">H</div><div><b>MALL OF HADI Support</b><span class="online" id="connectionStatus">Connecting...</span></div></div>
-<div class="messages" id="messages"><div class="notice">Your private support conversation will appear here.</div></div>
-<form class="composer hidden" id="composer"><input id="messageInput" maxlength="2000" autocomplete="off" placeholder="Write a message..." required><button class="send" id="sendButton">Send</button></form>
-<div class="notice" id="pageStatus">Checking your account...</div>
-</main>
-</div>
+<header class="top"><div><div class="brand">HADI <span>MALL</span> CHAT</div><div class="sub">Customer Support — Send us a message</div></div><a href="./index.html">Back to Store</a></header>
+<main class="chat-main" style="grid-template-rows:auto 1fr">
+<div class="chat-head"><div class="avatar">H</div><div><b>MALL OF HADI Support</b><span class="online">We will receive your message in Admin</span></div></div>
+<div class="messages" style="display:block">
+ <p class="notice">Apni contact details aur message bhejein. Sign up ya login ki zaroorat nahi.</p>
+ <form id="guestSupportForm" class="panel" style="max-width:620px;margin:0 auto;background:#0d2035;border:1px solid var(--line);border-radius:14px;padding:16px">
+  <label for="guestName">Full name</label><input class="field" id="guestName" maxlength="100" autocomplete="name" required placeholder="Your name">
+  <label for="guestEmail">Email address</label><input class="field" id="guestEmail" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com">
+  <label for="guestPhone">Phone number</label><input class="field" id="guestPhone" type="tel" maxlength="30" autocomplete="tel" required placeholder="+92...">
+  <label for="guestMessage">Your message</label><textarea class="field" id="guestMessage" maxlength="2000" rows="5" required placeholder="Write your question or message..."></textarea>
+  <button class="send" id="guestSend" type="submit" style="min-height:44px;width:100%;margin-top:12px">Send Message</button>
+  <p id="guestStatus" class="notice" aria-live="polite"></p>
+ </form>
+</div></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
-const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'hadi-mall-customer-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let session=null,chatId=null,channel=null,refreshing=false;
-function status(message,error=false){$('pageStatus').textContent=message;$('pageStatus').classList.toggle('error',error);}
-function renderMessages(rows){$('messages').innerHTML=rows.length?rows.map(m=>'<div class="bubble '+(m.sender_role==='customer'?'mine':'')+'">'+esc(m.message)+'<span class="time">'+new Date(m.created_at).toLocaleString()+'</span></div>').join(''):'<div class="notice">Assalam-o-alaikum! HADI MALL support ko apna message bhejein.</div>';$('messages').scrollTop=$('messages').scrollHeight;}
-async function loadMessages(){if(!chatId||refreshing)return;refreshing=true;const {data,error}=await db.from('mall_support_messages').select('id,sender_id,sender_role,message,created_at').eq('chat_id',chatId).order('created_at',{ascending:true}).limit(300);refreshing=false;if(error){status('Messages load nahi huay: '+error.message,true);return;}renderMessages(data||[]);}
-async function startChat(){
- const {data,error}=await db.auth.getSession();if(error)throw error;session=data.session;
- if(!session){$('connectionStatus').textContent='Sign in required';status('Chat use karne ke liye pehle MALL OF HADI account mein sign in karein.');$('messages').innerHTML='<div class="notice">Please sign in to your customer account first.<br><a style="color:#6ccaff" href="./index.html">Go to Store and sign in</a></div>';return;}
- const user=session.user;
- let {data:chat,error:findError}=await db.from('mall_support_chats').select('id').eq('customer_id',user.id).maybeSingle();
- if(findError)throw findError;
- if(!chat){const name=user.user_metadata?.full_name||user.user_metadata?.name||user.email?.split('@')[0]||'Customer';const {data:created,error}=await db.from('mall_support_chats').insert({customer_id:user.id,customer_name:name,customer_email:user.email}).select('id').single();if(error)throw error;chat=created;}
- chatId=chat.id;$('connectionStatus').textContent='Private chat';$('composer').classList.remove('hidden');status('You are signed in as '+user.email);await loadMessages();
- channel=db.channel('mall-support-customer-'+chatId).on('postgres_changes',{event:'INSERT',schema:'public',table:'mall_support_messages',filter:'chat_id=eq.'+chatId},()=>loadMessages()).subscribe();
-}
-$('composer').addEventListener('submit',async e=>{e.preventDefault();if(!session||!chatId)return;const input=$('messageInput'),message=input.value.trim();if(!message)return;$('sendButton').disabled=true;const {error}=await db.from('mall_support_messages').insert({chat_id:chatId,sender_id:session.user.id,sender_role:'customer',message});$('sendButton').disabled=false;if(error){status('Message send nahi hua: '+error.message,true);return;}input.value='';await loadMessages();input.focus();});
-db.auth.onAuthStateChange(()=>{setTimeout(()=>startChat().catch(e=>status(e.message,true)),0);});
-startChat().catch(e=>{status('Chat setup error: '+e.message,true);$('connectionStatus').textContent='Setup needed';});
-setInterval(loadMessages,6000);
+$('guestSupportForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const name=$('guestName').value.trim(),email=$('guestEmail').value.trim().toLowerCase(),phone=$('guestPhone').value.trim(),message=$('guestMessage').value.trim(),button=$('guestSend'),status=$('guestStatus');
+ if(name.length<2||!/^\S+@\S+\.\S+$/.test(email)||phone.length<7||message.length<2){status.textContent='Please enter valid contact details and a message.';return;}
+ button.disabled=true;button.textContent='Sending...';status.textContent='';
+ const {error}=await db.from('mall_guest_support_messages').insert({customer_name:name,customer_email:email,customer_phone:phone,message});
+ button.disabled=false;button.textContent='Send Message';
+ if(error){status.textContent='Message send nahi hua: '+error.message+' — Admin setup SQL run karna zaroori hai.';status.classList.add('error');return;}
+ $('guestSupportForm').reset();status.textContent='Message sent! HADI MALL Admin ke Messages section mein aapka naam, email, phone aur message aa gaya hai.';status.classList.remove('error');
+});
 </script>
 </body>
 </html>
