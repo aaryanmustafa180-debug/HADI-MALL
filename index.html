@@ -62,6 +62,13 @@ header{position:sticky;top:0;z-index:5;background:#07111feF;border-bottom:1px so
 /* Keep admin controls off the public customer storefront */
 #admin{display:none!important}
 body.admin-mode #admin{display:block!important}
+/* Private admin route: show the admin dashboard immediately, not the customer homepage */
+body.admin-mode main.wrap>section:not(#admin){display:none!important}
+body.admin-mode #installMallApp{display:none!important}
+body.admin-mode footer{display:none!important}
+body.admin-mode #admin{margin-top:18px;min-height:75vh}
+body.admin-mode #admin>.sectionhead h2{font-size:clamp(24px,4vw,34px)}
+body.admin-mode #admin .panel{scroll-margin-top:16px}
 
 .chat-panel{margin-top:18px;padding:16px;border:1px solid #2477bd;border-radius:14px;background:#09182a}.chat-layout{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(240px,1.2fr);gap:12px}.chat-list,.chat-thread{border:1px solid var(--line);border-radius:12px;padding:10px;min-height:180px;max-height:360px;overflow:auto}.chat-item{display:block;width:100%;text-align:left;padding:10px;margin:4px 0;border:1px solid var(--line);border-radius:9px;background:#10243b;color:var(--text)}.chat-bubble{padding:9px 12px;margin:8px 0;border-radius:12px;background:#10243b;max-width:90%;overflow-wrap:anywhere}.chat-bubble.mine{margin-left:auto;background:#07558d}.chat-compose{display:flex;gap:8px;margin-top:10px}.chat-compose input{flex:1;min-width:0}.chat-note{font-size:13px;color:var(--muted)}@media(max-width:650px){.chat-layout{grid-template-columns:1fr}.chat-compose{flex-direction:column}}
 
