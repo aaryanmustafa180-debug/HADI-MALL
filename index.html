@@ -365,7 +365,7 @@ header{box-shadow:0 8px 28px #0003}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // Admin dashboard is available only through the private admin URL (?admin=1).
-if(new URLSearchParams(location.search).get('admin')==='1'){document.body.classList.add('admin-mode');if(!location.hash){window.addEventListener('load',()=>{document.getElementById('admin')?.scrollIntoView({behavior:'auto',block:'start'});},{once:true});}}
+if(new URLSearchParams(location.search).get('admin')==='1'){document.body.classList.add('admin-mode');window.addEventListener('load',()=>{document.getElementById('admin')?.scrollIntoView({behavior:'auto',block:'start'});},{once:true});}
 let products=[];let mallProductsLoaded=false;let mallProductsLoadError='';
 let cart={};try{cart=JSON.parse(localStorage.getItem('hadiMallCart')||'{}')||{};}catch(e){cart={};}let category='All';
 const money=n=>'Rs. '+n.toLocaleString('en-PK');
