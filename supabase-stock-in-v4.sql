@@ -27,14 +27,15 @@ begin
  v_total := coalesce(p_amount_paid,0)+coalesce(p_delivery_charges,0);
  if coalesce(p_quantity,0)>0 and p_product_id is null then raise exception 'Select a product for stock received'; end if;
  if p_product_id is not null and coalesce(p_quantity,0)>0 then
-  select coalesce(stock,0),coalesce(purchase_cost,0) into v_old_stock,v_old_cost
+  select coalesce(stock,0),purchase_cost into v_old_stock,v_old_cost
   from public.products where id=p_product_id for update;
   if not found then raise exception 'Product not found'; end if;
   v_batch_unit_cost := v_total / p_quantity;
   update public.products
   set stock=coalesce(stock,0)+p_quantity,
       purchase_cost=case when v_old_stock+p_quantity>0
-        then ((v_old_cost*v_old_stock)+v_total)/(v_old_stock+p_quantity)
+        then case when v_old_stock=0 or v_old_cost is null then v_batch_unit_cost
+          else ((v_old_cost*v_old_stock)+v_total)/(v_old_stock+p_quantity) end
         else v_batch_unit_cost end
   where id=p_product_id;
  end if;
