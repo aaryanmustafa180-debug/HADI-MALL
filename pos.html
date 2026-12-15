@@ -84,28 +84,12 @@ $('ledgerList').addEventListener('click',async e=>{const edit=Number(e.target.da
 db.auth.onAuthStateChange((event,session)=>{if(session&&!admin)verify();else if(event==='SIGNED_OUT'){admin=false;$('app').classList.add('hidden');$('login').classList.remove('hidden');}});verify().then(async()=>{await loadPurchases();await loadLedger();});
 </script><script>
 (function(){
- const ids=['billingHistory','addBook','stockPurchases'];
- function setView(){
-  const hash=location.hash.replace('#','');
-  const page=location.pathname.split('/').pop();
-  const pageView={'billing-history.html':'billingHistory','add-book.html':'addBook','stock-in.html':'stockPurchases'};
-  const active=ids.includes(hash)?hash:(pageView[page]||'pos');
-  document.querySelectorAll('.grid > section > .panel').forEach(panel=>{
-   const id=panel.id;
-   const page=ids.includes(id)?id:'pos';
-   panel.classList.toggle('view-hidden',page!==active);
-  });
-  const grid=document.querySelector('.grid');
-  if(grid) grid.classList.toggle('single-view',active!=='pos');
-  const title=active==='pos'?'POS Billing':active==='billingHistory'?'Billing History':active==='addBook'?'Add Book / Cash Khata':'Stock In';
-  document.title='HADI MALL | '+title;
- }
- const style=document.createElement('style');
- style.textContent='.view-hidden{display:none!important}.grid.single-view{display:block;max-width:900px;margin:20px auto}.grid.single-view>section{display:block}.grid.single-view>.unused{display:none}';
- document.head.appendChild(style);
- window.addEventListener('hashchange',setView);
- document.addEventListener('DOMContentLoaded',setView);
- setView();
+ // Keep the original POS Billing dashboard together on one page.
+ // All panels remain visible; the other navigation links still work.
+ document.querySelectorAll('.view-hidden').forEach(panel=>panel.classList.remove('view-hidden'));
+ const grid=document.querySelector('.grid');
+ if(grid) grid.classList.remove('single-view');
+ document.title='HADI MALL | POS Billing';
 })();
 </script>
 </body></html>
