@@ -25,7 +25,7 @@
       <div class="pos-layout">
         <div class="panel products-panel">
           <div class="panel-head"><div><h2>Products</h2><p>Scan barcode or search products</p></div><span class="count" id="productCount">0 ITEMS</span></div>
-          <div class="search-row"><input id="scanInput" placeholder="Scan barcode or type product name..." autocomplete="off"><button class="primary" id="searchBtn">Search</button></div>
+          <div class="search-row"><input id="scanInput" placeholder="Scan barcode / QR or search product..." autocomplete="off"><button class="primary" id="searchBtn">Search</button><button class="secondary" id="startQrScanner" type="button">Scan QR</button></div><div id="qrScanner" class="qr-scanner" hidden><video id="qrVideo" playsinline></video><div class="scanner-actions"><span>Camera QR scanner</span><button class="ghost" id="stopQrScanner" type="button">Close Scanner</button></div></div>
           <div id="productResults" class="product-results empty">No products yet. Add stock from Stock In.</div>
         </div>
         <div class="panel bill-panel">
@@ -61,7 +61,7 @@
         </div>
       </div>
       <div class="panel section-gap"><div class="panel-head"><div><h2>Stock In History</h2><p>Purchase and delivery records</p></div></div><div id="stockHistory" class="table-wrap"></div></div>
-      <div class="panel section-gap"><div class="panel-head"><div><h2>Product Inventory</h2><p>Current stock and barcode numbers</p></div></div><div id="inventoryTable" class="table-wrap"></div></div>
+      <div class="panel section-gap"><div class="panel-head"><div><h2>Product Inventory</h2><p>Current stock, barcode numbers and product QR codes</p></div></div><div id="inventoryTable" class="table-wrap"></div></div>
     </section>
     <section id="page-history" class="page"><div class="panel"><div class="panel-head"><div><h2>Billing History</h2><p>Completed sales and bill records</p></div></div><div id="billingHistory" class="table-wrap"></div></div></section>
     <section id="page-returns" class="page"><div class="panel narrow"><div class="panel-head"><div><h2>Return Items</h2><p>Find a bill and return an item to restore stock</p></div></div><form id="returnForm" class="stack"><label>Bill number<input required id="returnBill" placeholder="e.g. HM-00001"></label><label>Product<select required id="returnProduct"><option value="">Select bill first</option></select></label><label>Return quantity<input required id="returnQty" type="number" min="1" value="1"></label><button class="primary" type="submit">Confirm Return & Restock</button></form><div id="returnMessage" class="hint"></div></div><div class="panel section-gap"><div class="panel-head"><div><h2>Return History</h2></div></div><div id="returnHistory" class="table-wrap"></div></div></section>
