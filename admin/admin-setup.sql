@@ -1,6 +1,6 @@
 -- MALL OF HADI: Admin permission setup
 -- Run this in Supabase Dashboard > SQL Editor.
--- IMPORTANT: Replace YOUR_ADMIN_EMAIL with the exact email used on the Admin Login page.
+-- IMPORTANT: Replace aaryanmustafa180@gmail.com with the exact email used on the Admin Login page.
 
 create table if not exists public.admin_emails (
   email text primary key
@@ -27,7 +27,7 @@ revoke all on function public.is_admin() from public;
 grant execute on function public.is_admin() to authenticated;
 
 insert into public.admin_emails (email)
-values ('YOUR_ADMIN_EMAIL')
+values ('aaryanmustafa180@gmail.com')
 on conflict (email) do nothing;
 
 -- Customer reviews table and permissions
