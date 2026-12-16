@@ -5,6 +5,7 @@
  if(!session){location.replace('login.html');return;}
  const {data,error}=await client.rpc('is_admin');
  if(error||data!==true){await client.auth.signOut();location.replace('login.html');return;}
+ document.documentElement.classList.add('admin-authenticated');
  const btn=document.getElementById('adminLogout');
  if(btn)btn.addEventListener('click',async()=>{await client.auth.signOut();location.replace('login.html');});
 })();
