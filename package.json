@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "make-icon": "node make-icon.cjs",
-    "dist:win": "npm run make-icon && electron-builder --win nsis --x64"
+    "dist:win": "npm run make-icon && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^34.0.0",
