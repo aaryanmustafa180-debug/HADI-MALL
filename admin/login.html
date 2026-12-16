@@ -1,9 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Admin Login — MALL OF HADI</title><link rel="stylesheet" href="../style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body><main class="review-shell"><section class="review-card"><div class="review-brand">MALL OF HADI</div><h1>Admin Login</h1><p class="review-muted">Sign in once to open the admin area.</p><form id="loginForm" class="stack"><label>Email<input id="email" type="email" autocomplete="username" required placeholder="Admin email"></label><label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Password"></label><button class="primary" id="loginButton" type="submit">Sign in</button></form><p id="loginStatus" class="hint" role="status"></p><a class="secondary" href="../index.html">Open POS Billing</a></section></main>
+<body><main class="review-shell"><section class="review-card"><div class="review-brand">MALL OF HADI</div><h1>Admin Login</h1><p class="review-muted">Sign in once to open the admin area.</p><form id="loginForm" class="stack"><label>Admin username<input id="username" type="text" autocomplete="username" required placeholder="Enter username" value=""></label><label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Password"></label><button class="primary" id="loginButton" type="submit">Sign in</button></form><p id="loginStatus" class="hint" role="status"></p><a class="secondary" href="../index.html">Open POS Billing</a></section></main>
 <script>
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4';
+const ADMIN_USERNAME='hadi';
+const ADMIN_EMAIL='aaryanmustafa180@gmail.com';
 const authDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const status=document.getElementById('loginStatus'),form=document.getElementById('loginForm'),button=document.getElementById('loginButton');
 async function verify(){
@@ -26,7 +28,9 @@ form.addEventListener('submit',async e=>{
  button.disabled=true;
  status.textContent='Signing in...';
  try{
-  const {error}=await authDb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
+  const username=document.getElementById('username').value.trim().toLowerCase();
+  if(username!==ADMIN_USERNAME){status.textContent='Incorrect admin username.';return;}
+  const {error}=await authDb.auth.signInWithPassword({email:ADMIN_EMAIL,password:document.getElementById('password').value});
   if(error){status.textContent='Login failed: '+error.message;return;}
   await verify();
  }catch(err){status.textContent='Login error: '+(err?.message||'Please try again.');}
