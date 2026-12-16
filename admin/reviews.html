@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Reviews Admin — MALL OF HADI</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<html lang="en"><head><script>document.documentElement.classList.add("admin-area");</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Reviews Admin — MALL OF HADI</title><link rel="stylesheet" href="../style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
 <body><main class="review-shell"><div class="review-card review-admin"><div class="review-brand">MALL OF HADI</div><div class="review-admin-head"><div><h1>Reviews Admin</h1><p class="review-muted">Approve or reject customer reviews.</p></div><a class="secondary review-back" href="index.html">Back to POS</a></div><p id="adminStatus" class="hint">Checking admin access...</p><div id="reviewsList"></div></div></main><script>
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
@@ -20,6 +20,7 @@ async function init(){
  if(!session){status.innerHTML='Your admin session is missing. <a href="login.html">Sign in</a>.';return;}
  const {data,error}=await db.rpc('is_admin');
  if(error||data!==true){status.textContent='This account does not have admin permission.';return;}
+ document.documentElement.classList.add("admin-authenticated");
  await loadReviews();
 }
 root.addEventListener('click',async e=>{
