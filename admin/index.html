@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808"><title>MALL OF HADI — POS SYSTEM</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<button id="adminLogout" class="secondary" style="position:fixed;right:18px;top:14px;z-index:20">Log out</button>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-label="Mall of Hadi logo"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><path d="M8 18h32l-3 23H11L8 18Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M16 19v-5a8 8 0 0 1 16 0v5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18 27v8m6-8v8m6-8v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><div><b>MALL OF HADI</b><small>POS SYSTEM</small></div></div>
+    <nav id="nav">
+      <button class="nav active" data-page="pos">▦ <span>POS Billing</span></button>
+      <button class="nav" data-page="stock">▣ <span>Stock In / Supplier</span></button>
+      <button class="nav" data-page="history">▤ <span>Billing History</span></button>
+      <button class="nav" data-page="returns">↩ <span>Return Items</span></button>
+      <button class="nav" data-page="reports">▥ <span>Monthly Reports</span></button>
+      <button class="nav" data-page="book">＋ <span>Add Book</span></button>\n      <a class="nav" href="reviews.html">★ <span>Reviews Admin</span></a>
+    </nav>
+    <div class="side-foot"><span class="dot"></span> Local POS workspace</div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><small>STORE MANAGEMENT</small><h1 id="pageTitle">POS Billing</h1></div><div class="top-right"><span id="today"></span><span class="status">● READY</span></div></header>
+    <section id="page-pos" class="page active">
+      <div class="pos-layout">
+        <div class="panel products-panel">
+          <div class="panel-head"><div><h2>Products</h2><p>Scan barcode or search products</p></div><span class="count" id="productCount">0 ITEMS</span></div>
+          <div class="search-row"><input id="scanInput" placeholder="Scan barcode / QR or search product..." autocomplete="off"><button class="primary" id="searchBtn">Search</button><button class="secondary" id="startQrScanner" type="button">Scan QR</button></div><div id="qrScanner" class="qr-scanner" hidden><video id="qrVideo" playsinline></video><div class="scanner-actions"><span>Camera QR scanner</span><button class="ghost" id="stopQrScanner" type="button">Close Scanner</button></div></div>
+          <div id="productResults" class="product-results empty">No products yet. Add stock from Stock In.</div>
+        </div>
+        <div class="panel bill-panel">
+          <div class="panel-head"><div><h2>Current Bill</h2><p id="billNo">New bill will be numbered automatically</p></div><button class="ghost" id="clearBill">Clear</button></div>
+          <div class="customer-fields"><input id="customerName" placeholder="Customer name"><input id="customerPhone" placeholder="Phone number"></div>
+          <div id="billItems" class="bill-items empty">Bill is empty. Scan or select a product.</div>
+          <div class="bill-total"><span>Total</span><strong id="billTotal">Rs. 0</strong></div>
+          <label class="field-label" for="paymentMethod">Payment method</label><select id="paymentMethod"><option>Cash</option><option>Bank Transfer</option></select>
+          <button class="primary full" id="completeSale">Complete Sale & Print Bill</button>
+          <p class="hint">Stock is deducted when the sale is completed.</p>
+        </div>
+      </div>
+    </section>
+    <section id="page-stock" class="page">
+      <div class="two-col">
+        <div class="panel"><div class="panel-head"><div><h2>Stock In</h2><p>Add products and record supplier purchases</p></div></div>
+          <form id="stockForm" class="form-grid">
+            <label>Product name<input required id="pName" placeholder="e.g. Toys Car"></label>
+            <label>Product number / barcode<input id="pBarcode" placeholder="Auto generated if blank"></label>
+            <label class="image-upload-label">Product image (optional)<input id="pImage" type="file" accept="image/*"><small>Choose a product photo (max 1 MB)</small></label>
+            <label>Sale price (Rs.)<input required id="pSale" type="number" min="0" step=".01"></label>
+            <label>Quantity<input required id="pQty" type="number" min="1" step="1"></label>
+            <label>Product amount (Rs.)<input required id="pAmount" type="number" min="0" step=".01"></label>
+            <label>Delivery charges (Rs.)<input id="pDelivery" type="number" min="0" step=".01" value="0"></label>
+            <label>Supplier<select id="supplierSelect"><option value="">Select supplier</option></select></label>
+            <label>Supplier file / reference<input id="supplierFile" placeholder="Invoice or file reference"></label>
+            <div class="calc-box"><span>Total purchase amount</span><b id="purchaseTotal">Rs. 0.00</b><small>Per-piece cost including delivery: <strong id="pieceCost">Rs. 0.00</strong></small></div>
+            <button class="primary full span-2" type="submit">Save Stock In</button>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h2>Suppliers</h2><p>Add supplier details</p></div></div>
+          <form id="supplierForm" class="stack"><input required id="supplierName" placeholder="Supplier name"><input id="supplierPhone" placeholder="Supplier phone (optional)"><button class="secondary" type="submit">＋ Add Supplier</button></form>
+          <div id="supplierList" class="simple-list"></div>
+        </div>
+      </div>
+      <div class="panel section-gap"><div class="panel-head"><div><h2>Stock In History</h2><p>Purchase and delivery records</p></div></div><div id="stockHistory" class="table-wrap"></div></div>
+      <div class="panel section-gap"><div class="panel-head"><div><h2>Product Inventory</h2><p>Current stock, barcode numbers and product QR codes</p></div></div><div id="inventoryTable" class="table-wrap"></div></div>
+    </section>
+    <section id="page-history" class="page"><div class="panel"><div class="panel-head"><div><h2>Billing History</h2><p>Completed sales and bill records</p></div></div><div id="billingHistory" class="table-wrap"></div></div></section>
+    <section id="page-returns" class="page"><div class="panel narrow"><div class="panel-head"><div><h2>Return Items</h2><p>Find a bill and return an item to restore stock</p></div></div><form id="returnForm" class="stack"><label>Bill number<input required id="returnBill" placeholder="e.g. HM-00001"></label><label>Product<select required id="returnProduct"><option value="">Select bill first</option></select></label><div class="return-scan-row"><input id="returnQrValue" placeholder="Scan product QR / barcode"><button class="secondary" id="returnScanBtn" type="button">Scan QR</button></div><div id="returnQrScanner" class="qr-scanner" hidden><video id="returnQrVideo" playsinline></video><div class="scanner-actions"><span>Return item QR scanner</span><button class="ghost" id="returnStopQr" type="button">Close Scanner</button></div></div><label>Return quantity<input required id="returnQty" type="number" min="1" value="1"></label><button class="primary" type="submit">Confirm Return & Restock</button></form><div id="returnMessage" class="hint"></div></div><div class="panel section-gap"><div class="panel-head"><div><h2>Return History</h2></div></div><div id="returnHistory" class="table-wrap"></div></div></section>
+    <section id="page-reports" class="page"><div class="panel"><div class="panel-head"><div><h2>Monthly Stock & Profit Report</h2><button class="secondary" id="refreshReport">↻ Refresh Report</button></div><select id="reportMonth"></select></div><div id="reportCards" class="stats-grid"></div><div id="reportDetails" class="table-wrap section-gap"></div></div></section>
+    <section id="page-book" class="page"><div class="two-col"><div class="panel"><div class="panel-head"><div><h2>Add Book</h2><p>Record cash received or paid</p></div></div><form id="bookForm" class="stack"><label>Entry type<select id="bookType"><option>Cash In</option><option>Cash Out</option></select></label><label>Description<input id="bookDesc" required placeholder="e.g. Shop expense"></label><label>Amount (Rs.)<input id="bookAmount" required type="number" min=".01" step=".01"></label><button class="primary" type="submit">Save Entry</button></form></div><div class="panel"><div class="panel-head"><div><h2>Cash Summary</h2><p>Based on manual cashbook entries</p></div></div><div id="cashSummary" class="cash-summary"></div></div></div><div class="panel section-gap"><div class="panel-head"><div><h2>Cash Book Entries</h2></div></div><div id="bookHistory" class="table-wrap"></div></div></section>
+    <footer>HADI MALL · Thank You / Visit Again · 03159548192</footer>
+  </main>
+</div>
+<div id="toast" class="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin-auth.js"></script>
+<script src="../app.js"></script>
+</body></html>
