@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "MALL OF HADI POS SYSTEM",
+  "short_name": "MALL OF HADI",
+  "description": "MALL OF HADI point of sale system",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
