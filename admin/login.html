@@ -6,7 +6,30 @@ const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
 const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4';
 const authDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const status=document.getElementById('loginStatus'),form=document.getElementById('loginForm'),button=document.getElementById('loginButton');
-async function verify(){const {data:{session}}=await authDb.auth.getSession();if(!session)return false;const {data,error}=await authDb.rpc('is_admin');if(error||data!==true){await authDb.auth.signOut();status.textContent='This account is not authorized as an admin.';return false;}location.href='index.html';return true;}
+async function verify(){
+ try{
+  const {data,error:sessionError}=await authDb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!data.session)return false;
+  status.textContent='Checking admin permission...';
+  const {data:isAdmin,error}=await authDb.rpc('is_admin');
+  if(error)throw new Error('Admin permission check failed: '+error.message);
+  if(isAdmin!==true){await authDb.auth.signOut();status.textContent='This account is not authorized as an admin. Please check the admin permission in Supabase.';return false;}
+  status.textContent='Login successful. Opening admin...';
+  location.replace('index.html');
+  return true;
+ }catch(err){status.textContent='Could not open admin: '+(err?.message||'Unknown error');return false;}
+}
 verify();
-form.addEventListener('submit',async e=>{e.preventDefault();button.disabled=true;status.textContent='Signing in...';const {error}=await authDb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error){status.textContent='Login failed: '+error.message;button.disabled=false;return;}await verify();button.disabled=false;});
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ button.disabled=true;
+ status.textContent='Signing in...';
+ try{
+  const {error}=await authDb.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});
+  if(error){status.textContent='Login failed: '+error.message;return;}
+  await verify();
+ }catch(err){status.textContent='Login error: '+(err?.message||'Please try again.');}
+ finally{button.disabled=false;}
+});
 </script></body></html>
