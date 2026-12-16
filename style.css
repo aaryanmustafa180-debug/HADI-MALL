@@ -34,3 +34,15 @@ html.admin-area input:focus,html.admin-area select:focus{border-color:#20baff;bo
 html.admin-area footer{color:#79a9d2}
 @media(max-width:900px){html.admin-area #nav{grid-template-columns:repeat(2,minmax(0,1fr))}html.admin-area #nav .nav{min-height:140px}}
 @media(max-width:520px){html.admin-area .shell{padding:14px}html.admin-area .brand{gap:12px}html.admin-area .brand-mark{width:56px;height:56px}html.admin-area .brand-mark svg{width:44px;height:44px}html.admin-area .brand b{font-size:25px}html.admin-area .brand small{font-size:10px}html.admin-area #nav{gap:9px}html.admin-area #nav .nav{min-height:120px;padding:14px 8px;font-size:30px}html.admin-area #nav .nav span{font-size:14px}}
+
+/* Neon blue Admin Login */
+body:has(#loginForm){background:radial-gradient(ellipse at 50% 0%,#092b59 0%,#050b16 48%,#03060c 100%)}
+body:has(#loginForm) .review-card{background:linear-gradient(145deg,#0a203a,#030914 78%);border:1px solid #168cff;border-radius:18px;box-shadow:0 0 30px #087fff35,inset 0 0 22px #087fff12}
+body:has(#loginForm) .review-brand{color:#35c6ff;font-size:20px;letter-spacing:2px;text-shadow:0 0 16px #087fff88}
+body:has(#loginForm) .review-card h1{font-size:30px;color:#fff}
+body:has(#loginForm) .review-muted{color:#b4d8f8}
+body:has(#loginForm) .review-card label{color:#d2e8ff}
+body:has(#loginForm) .review-card input{background:#030b17;border-color:#1763a6}
+body:has(#loginForm) .review-card input:focus{border-color:#22bfff;box-shadow:0 0 0 2px #087fff35}
+body:has(#loginForm) .review-card .primary{width:100%;background:linear-gradient(100deg,#087cff,#08b7ef);box-shadow:0 0 16px #087fff55}
+body:has(#loginForm) .review-card>a{display:inline-block;margin-top:14px;text-decoration:none}
