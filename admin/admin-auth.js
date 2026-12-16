@@ -1,0 +1,10 @@
+(async function(){
+ const client=window.supabase?.createClient?.('https://xvstkjwortwsxuwmcnzw.supabase.co','sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4',{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if(!client){location.replace('login.html');return;}
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){location.replace('login.html');return;}
+ const {data,error}=await client.rpc('is_admin');
+ if(error||data!==true){await client.auth.signOut();location.replace('login.html');return;}
+ const btn=document.getElementById('adminLogout');
+ if(btn)btn.addEventListener('click',async()=>{await client.auth.signOut();location.replace('login.html');});
+})();
