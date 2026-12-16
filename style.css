@@ -9,3 +9,28 @@
 body.pos-public #nav > :not(:first-child){display:none!important}
 body.pos-public .page:not(#page-pos){display:none!important}
 html.admin-area:not(.admin-authenticated) body{visibility:hidden}
+
+/* MALL OF HADI — neon admin dashboard */
+html.admin-area body{background:radial-gradient(ellipse at 50% -15%,#092b59 0%,#050b16 42%,#03060c 78%);min-height:100vh}
+html.admin-area .shell{display:block;max-width:1600px;margin:0 auto;padding:24px 28px}
+html.admin-area .sidebar{width:100%;background:transparent;border:0;padding:8px 0 20px;display:block}
+html.admin-area .brand{justify-content:center;gap:18px;padding:4px 10px 22px;text-align:left}
+html.admin-area .brand-mark{width:76px;height:76px;border-radius:18px;background:linear-gradient(145deg,#12caff,#0758ed);box-shadow:0 0 28px #087dff88;color:white}
+html.admin-area .brand-mark svg{width:58px;height:58px}
+html.admin-area .brand b{font-size:clamp(27px,4.5vw,54px);font-weight:900;letter-spacing:1px;text-shadow:0 0 20px #168dff66}
+html.admin-area .brand small{display:block;color:#c4e8ff;font-size:14px;letter-spacing:2px;margin-top:6px}
+html.admin-area #nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+html.admin-area #nav .nav{min-height:174px;margin:0;padding:22px 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;white-space:normal;border:1px solid #087fff;border-radius:17px;background:linear-gradient(145deg,#0a203a,#030914 70%);box-shadow:inset 0 0 22px #087fff18,0 0 10px #087fff25;color:#f5faff;font-size:38px;transition:transform .18s,border-color .18s,box-shadow .18s}
+html.admin-area #nav .nav span{margin:0;font-size:clamp(15px,1.5vw,20px);font-weight:750;line-height:1.25;color:#fff}
+html.admin-area #nav .nav:hover,html.admin-area #nav .nav.active{background:linear-gradient(145deg,#103d70,#061426 72%);border-color:#31c7ff;box-shadow:inset 0 0 25px #087fff30,0 0 20px #087fff66;transform:translateY(-2px)}
+html.admin-area #nav .nav.active{outline:1px solid #31c7ff}
+html.admin-area .side-foot{text-align:center;margin:14px 0 0;padding:8px;color:#9fcfff}
+html.admin-area .main{padding:10px 0 28px}
+html.admin-area .topbar{padding:16px 20px;margin-bottom:18px;border:1px solid #124c83;border-radius:14px;background:#061426cc;box-shadow:0 0 20px #087fff20}
+html.admin-area .topbar h1{font-size:26px}
+html.admin-area .panel{border-color:#174d7d;box-shadow:inset 0 0 18px #087fff0b,0 0 12px #087fff10}
+html.admin-area .primary{background:linear-gradient(100deg,#087cff,#08b7ef);box-shadow:0 0 12px #087fff55}
+html.admin-area input:focus,html.admin-area select:focus{border-color:#20baff;box-shadow:0 0 0 2px #087fff30}
+html.admin-area footer{color:#79a9d2}
+@media(max-width:900px){html.admin-area #nav{grid-template-columns:repeat(2,minmax(0,1fr))}html.admin-area #nav .nav{min-height:140px}}
+@media(max-width:520px){html.admin-area .shell{padding:14px}html.admin-area .brand{gap:12px}html.admin-area .brand-mark{width:56px;height:56px}html.admin-area .brand-mark svg{width:44px;height:44px}html.admin-area .brand b{font-size:25px}html.admin-area .brand small{font-size:10px}html.admin-area #nav{gap:9px}html.admin-area #nav .nav{min-height:120px;padding:14px 8px;font-size:30px}html.admin-area #nav .nav span{font-size:14px}}
