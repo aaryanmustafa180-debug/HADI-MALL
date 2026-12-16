@@ -1,4 +1,4 @@
-const CACHE_NAME='hadi-mall-shell-v4';
+const CACHE_NAME='hadi-mall-shell-v5';
 const APP_SHELL=['./','./index.html','./admin.html','./manifest.json','./manifest-admin.json','./icons/hadi-mall.svg','./icons/hadi-mall-192.png','./icons/hadi-mall-512.png','./icons/hadi-admin-192.png','./icons/hadi-admin-512.png'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
