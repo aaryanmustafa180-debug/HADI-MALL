@@ -1,0 +1,44 @@
+{
+  "name": "mall-of-hadi-pos",
+  "version": "1.0.0",
+  "description": "MALL OF HADI POS SYSTEM desktop app",
+  "main": "electron-main.cjs",
+  "author": "MALL OF HADI",
+  "license": "UNLICENSED",
+  "scripts": {
+    "make-icon": "node make-icon.cjs",
+    "dist:win": "npm run make-icon && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "sharp": "^0.33.5",
+    "png-to-ico": "^2.1.8"
+  },
+  "build": {
+    "appId": "com.mallofhadi.pos",
+    "productName": "MALL OF HADI POS SYSTEM",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron-main.cjs",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/app-icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MALL OF HADI POS SYSTEM",
+      "runAfterFinish": true
+    }
+  }
+}
