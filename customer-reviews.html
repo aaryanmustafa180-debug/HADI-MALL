@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Customer Reviews — MALL OF HADI</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><main class="review-shell"><section class="review-card review-admin"><div class="review-brand">MALL OF HADI</div><div class="review-admin-head"><div><h1>Customer Reviews</h1><p class="review-muted">Reviews approved by MALL OF HADI.</p></div><a class="secondary review-back" href="review.html">Write a Review</a></div><p id="publicStatus" class="hint" role="status">Loading approved reviews...</p><div id="publicReviews"></div><p class="review-muted">MALL OF HADI · 03159548192</p></section></main>
+<script>
+const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
+const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const root=document.getElementById('publicReviews'),status=document.getElementById('publicStatus');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function load(){
+ const {data,error}=await db.from('customer_reviews').select('name,rating,message,created_at').eq('status','approved').order('created_at',{ascending:false}).limit(100);
+ if(error){status.textContent='Reviews are temporarily unavailable. Please try again later.';console.error(error);return;}
+ const list=data||[];
+ if(!list.length){status.textContent='No approved reviews yet. Be the first to share your experience.';return;}
+ status.textContent=list.length+' approved customer review'+(list.length===1?'':'s');
+ root.innerHTML=list.map(x=>'<article class="review-entry"><div class="review-entry-top"><b>'+esc(x.name)+'</b><span>'+('★'.repeat(Math.max(0,Math.min(5,Number(x.rating)||0))))+'</span></div><p>'+esc(x.message)+'</p><small>'+new Date(x.created_at).toLocaleDateString()+'</small></article>').join('');
+}
+load();
+</script></body></html>
