@@ -1,0 +1,36 @@
+name: Build MALL OF HADI Windows Setup
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "package.json"
+      - "electron-main.cjs"
+      - "make-icon.cjs"
+      - "app-icon.svg"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Get source
+        uses: actions/checkout@v4
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer
+        run: npm run dist:win
+      - name: Upload Setup.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: MALL-OF-HADI-Windows-Setup
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 30
