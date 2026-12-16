@@ -4,3 +4,8 @@
 .review-shell{min-height:100vh;display:grid;place-items:center;padding:24px}.review-card{width:min(100%,520px);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px}.review-brand{font-weight:800;letter-spacing:1.5px;color:#9bbcff;margin-bottom:22px}.review-card h1{margin:0 0 8px;font-size:25px}.review-muted{color:var(--muted);line-height:1.6;font-size:13px}.review-card textarea{width:100%;resize:vertical;background:#0b0b0b;border:1px solid #383838;color:var(--text);border-radius:8px;padding:12px;font:inherit}.review-admin{width:min(100%,900px)}.review-admin-head,.review-entry-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.review-back{text-decoration:none}.review-entry{padding:16px 0;border-bottom:1px solid var(--line)}.review-entry p{line-height:1.6}.review-entry small{color:var(--muted)}.review-entry-top span{color:#ffc857}.review-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.review-actions button{padding:8px 12px}
 
 .return-scan-row{display:flex;gap:8px}.return-scan-row input{flex:1;min-width:0}
+
+/* Public POS view: keep the existing app DOM intact for its scripts, but show only POS navigation and billing. */
+body.pos-public #nav > :not(:first-child){display:none!important}
+body.pos-public .page:not(#page-pos){display:none!important}
+html.admin-area:not(.admin-authenticated) body{visibility:hidden}
