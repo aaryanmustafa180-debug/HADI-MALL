@@ -1,7 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Reviews Admin — MALL OF HADI</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="review-shell"><div class="review-card review-admin"><div class="review-brand">MALL OF HADI</div><div class="review-admin-head"><div><h1>Reviews Admin</h1><p class="review-muted">Approve or reject customer reviews.</p></div><a class="secondary review-back" href="index.html">Back to POS</a></div><div id="reviewsList"></div></div></main><script>
-const KEY='moh-reviews-v1';function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){let list=[];try{list=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{}const root=document.getElementById('reviewsList');if(!list.length){root.innerHTML='<p class="empty">No reviews saved in this browser yet.</p>';return}root.innerHTML=list.map(x=>'<article class="review-entry"><div class="review-entry-top"><b>'+esc(x.name)+'</b><span>'+('★'.repeat(x.rating))+'</span></div><p>'+esc(x.message)+'</p><small>'+new Date(x.date).toLocaleString()+' · Bill '+esc(x.bill||'Not provided')+' · '+esc(x.status)+'</small><div class="review-actions">'+(x.status==='pending'?'<button class="primary" data-approve="'+esc(x.id)+'">Approve</button>':'')+'<button class="secondary" data-reject="'+esc(x.id)+'">Reject</button><button class="ghost" data-delete="'+esc(x.id)+'">Delete</button></div></article>').join('')}
-document.getElementById('reviewsList').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let list=JSON.parse(localStorage.getItem(KEY)||'[]'),x=list.find(r=>r.id===b.dataset.approve||r.id===b.dataset.reject||r.id===b.dataset.delete);if(!x)return;if(b.dataset.approve)x.status='approved';else if(b.dataset.reject)x.status='rejected';else list=list.filter(r=>r!==x);localStorage.setItem(KEY,JSON.stringify(list));render()});render();
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><title>Reviews Admin — MALL OF HADI</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><main class="review-shell"><div class="review-card review-admin"><div class="review-brand">MALL OF HADI</div><div class="review-admin-head"><div><h1>Reviews Admin</h1><p class="review-muted">Approve or reject customer reviews.</p></div><a class="secondary review-back" href="index.html">Back to POS</a></div><p id="adminStatus" class="hint">Checking admin access...</p><div id="reviewsList"></div></div></main><script>
+const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
+const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const status=document.getElementById('adminStatus'),root=document.getElementById('reviewsList');
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadReviews(){
+ status.textContent='Loading reviews...';
+ const {data,error}=await db.from('customer_reviews').select('id,name,rating,message,bill,status,created_at').order('created_at',{ascending:false});
+ if(error){status.textContent='Could not load reviews. Check the reviews database setup.';console.error(error);return;}
+ const list=data||[];
+ if(!list.length){root.innerHTML='<p class="empty">No customer reviews yet.</p>';status.textContent='Admin access verified.';return;}
+ root.innerHTML=list.map(x=>'<article class="review-entry"><div class="review-entry-top"><b>'+esc(x.name)+'</b><span>'+('★'.repeat(Number(x.rating)))+'</span></div><p>'+esc(x.message)+'</p><small>'+new Date(x.created_at).toLocaleString()+' · Bill '+esc(x.bill||'Not provided')+' · '+esc(x.status)+'</small><div class="review-actions">'+(x.status==='pending'?'<button class="primary" data-action="approved" data-id="'+esc(x.id)+'">Approve</button>':'')+'<button class="secondary" data-action="rejected" data-id="'+esc(x.id)+'">Reject</button><button class="ghost" data-action="delete" data-id="'+esc(x.id)+'">Delete</button></div></article>').join('');
+ status.textContent='Admin access verified.';
+}
+async function init(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){status.innerHTML='Please sign in through <a href="admin.html">Admin Login</a>, then open Reviews Admin again.';return;}
+ const {data,error}=await db.rpc('is_admin');
+ if(error||data!==true){status.textContent='This account does not have admin permission.';return;}
+ await loadReviews();
+}
+root.addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-action]');if(!b)return;
+ const id=b.dataset.id,action=b.dataset.action;b.disabled=true;
+ let result;
+ if(action==='delete'){if(!confirm('Delete this review permanently?')){b.disabled=false;return;}result=await db.from('customer_reviews').delete().eq('id',id);}
+ else result=await db.from('customer_reviews').update({status:action}).eq('id',id);
+ if(result.error){status.textContent='Action failed. Please check database permissions.';console.error(result.error);b.disabled=false;return;}
+ await loadReviews();
+});
+init();
 </script></body></html>
