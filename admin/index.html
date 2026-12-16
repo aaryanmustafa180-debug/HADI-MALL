@@ -17,6 +17,7 @@
       <button class="nav" data-page="returns">↩ <span>Return Items</span></button>
       <button class="nav" data-page="reports">▥ <span>Monthly Reports</span></button>
       <button class="nav" data-page="book">＋ <span>Add Book</span></button>
+      <button class="nav" data-page="backup">☁ <span>Data Backup</span></button>
       <a class="nav" href="reviews.html">★ <span>Reviews Admin</span></a>
     </nav>
     <div class="side-foot"><span class="dot"></span> Local POS workspace</div>
@@ -70,10 +71,30 @@
     <section id="page-returns" class="page"><div class="panel narrow"><div class="panel-head"><div><h2>Return Items</h2><p>Find a bill and return an item to restore stock</p></div></div><form id="returnForm" class="stack"><label>Bill number<input required id="returnBill" placeholder="e.g. HM-00001"></label><label>Product<select required id="returnProduct"><option value="">Select bill first</option></select></label><div class="return-scan-row"><input id="returnQrValue" placeholder="Scan product QR / barcode"><button class="secondary" id="returnScanBtn" type="button">Scan QR</button></div><div id="returnQrScanner" class="qr-scanner" hidden><video id="returnQrVideo" playsinline></video><div class="scanner-actions"><span>Return item QR scanner</span><button class="ghost" id="returnStopQr" type="button">Close Scanner</button></div></div><label>Return quantity<input required id="returnQty" type="number" min="1" value="1"></label><button class="primary" type="submit">Confirm Return & Restock</button></form><div id="returnMessage" class="hint"></div></div><div class="panel section-gap"><div class="panel-head"><div><h2>Return History</h2></div></div><div id="returnHistory" class="table-wrap"></div></div></section>
     <section id="page-reports" class="page"><div class="panel"><div class="panel-head"><div><h2>Monthly Stock & Profit Report</h2><button class="secondary" id="refreshReport">↻ Refresh Report</button></div><select id="reportMonth"></select></div><div id="reportCards" class="stats-grid"></div><div id="reportDetails" class="table-wrap section-gap"></div></div></section>
     <section id="page-book" class="page"><div class="two-col"><div class="panel"><div class="panel-head"><div><h2>Add Book</h2><p>Record cash received or paid</p></div></div><form id="bookForm" class="stack"><label>Entry type<select id="bookType"><option>Cash In</option><option>Cash Out</option></select></label><label>Description<input id="bookDesc" required placeholder="e.g. Shop expense"></label><label>Amount (Rs.)<input id="bookAmount" required type="number" min=".01" step=".01"></label><button class="primary" type="submit">Save Entry</button></form></div><div class="panel"><div class="panel-head"><div><h2>Cash Summary</h2><p>Based on manual cashbook entries</p></div></div><div id="cashSummary" class="cash-summary"></div></div></div><div class="panel section-gap"><div class="panel-head"><div><h2>Cash Book Entries</h2></div></div><div id="bookHistory" class="table-wrap"></div></div></section>
+    <section id="page-backup" class="page">
+      <div class="panel">
+        <div class="panel-head"><div><h2>Data Backup & Restore</h2><p>Keep a copy of your products, stock, bills, returns and cashbook.</p></div><span class="count">LOCAL BACKUP</span></div>
+        <div class="two-col">
+          <div class="panel">
+            <h2>Download Backup</h2>
+            <p class="hint">Save a copy of all current POS data as a file on your computer.</p>
+            <button class="primary full" id="downloadPosBackup" type="button">Download Backup File</button>
+          </div>
+          <div class="panel">
+            <h2>Restore Backup</h2>
+            <p class="hint">Choose a backup file from this or another computer. Restoring replaces the current data on this device.</p>
+            <input id="restorePosBackup" type="file" accept=".json,application/json">
+            <button class="secondary full" id="restorePosBackupBtn" type="button">Restore Backup File</button>
+          </div>
+        </div>
+        <p class="hint">Important: this backup file can be moved to another PC. Automatic cloud sync is a separate step and is not active yet. Keep backup files private because they contain shop records and customer details.</p>
+        <p id="backupStatus" class="hint" role="status"></p>
+      </div>
+    </section>
     <footer>HADI MALL · Thank You / Visit Again · 03159548192</footer>
   </main>
 </div>
 <div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="admin-auth.js"></script>
-<script src="../app.js"></script>
+<script src="../app.js"></script><script src="../data-backup.js"></script>
 </body></html>
