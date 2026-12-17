@@ -6,6 +6,8 @@
  const {data,error}=await client.rpc('is_admin');
  if(error||data!==true){await client.auth.signOut();location.replace('login.html');return;}
  document.documentElement.classList.add('admin-authenticated');
+ window.posSupabase=client;
+ window.dispatchEvent(new Event('pos-cloud-ready'));
  const btn=document.getElementById('adminLogout');
  if(btn)btn.addEventListener('click',async()=>{await client.auth.signOut();location.replace('login.html');});
 })();
