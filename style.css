@@ -294,3 +294,31 @@ html.admin-area #nav .nav.active {
   background-image:linear-gradient(145deg,#103d70,#061426 72%),linear-gradient(120deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#651fff,#f500d4,#ff1744);
   box-shadow:0 0 20px #087fff66,0 0 16px #00e67644;
 }
+
+
+/* Moving rainbow glow directly behind each dashboard menu label */
+html.admin-area #nav .nav span {
+  position:relative;
+  isolation:isolate;
+  display:inline-block;
+  padding:9px 15px;
+  border-radius:10px;
+  text-shadow:0 0 7px #fff,0 0 14px #22cfff,0 0 22px #8a2bff;
+}
+html.admin-area #nav .nav span::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border-radius:10px;
+  background:linear-gradient(100deg,#ff1744aa,#ff9100aa,#ffee00aa,#00e676aa,#00b0ffaa,#651fffaa,#f500d4aa,#ff1744aa);
+  background-size:300% 100%;
+  filter:blur(9px);
+  opacity:.72;
+  animation:hadi-label-rainbow 5s linear infinite;
+}
+@keyframes hadi-label-rainbow {
+  0% { background-position:0% 50%; filter:blur(8px) hue-rotate(0deg); }
+  50% { background-position:100% 50%; filter:blur(12px) hue-rotate(180deg); }
+  100% { background-position:200% 50%; filter:blur(8px) hue-rotate(360deg); }
+}
