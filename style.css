@@ -253,3 +253,28 @@ html.admin-area .shell::after { bottom:0; animation-delay:-3.5s; }
   html.admin-area .shell::before,
   html.admin-area .shell::after { height:4px; }
 }
+
+
+/* Rainbow RGB borders and glow on the POS content boxes */
+@keyframes hadi-box-rgb {
+  0% { filter:hue-rotate(0deg); box-shadow:0 0 8px #ff174455,inset 0 0 12px #ff174411; }
+  33% { filter:hue-rotate(120deg); box-shadow:0 0 12px #00e67655,inset 0 0 14px #00e67611; }
+  66% { filter:hue-rotate(240deg); box-shadow:0 0 12px #651fff55,inset 0 0 14px #651fff11; }
+  100% { filter:hue-rotate(360deg); box-shadow:0 0 8px #ff174455,inset 0 0 12px #ff174411; }
+}
+html.admin-area .panel,
+html.admin-area .stat,
+html.admin-area .product-card,
+html.admin-area .calc-box,
+html.admin-area .review-entry {
+  border:1.5px solid transparent;
+  background-image:linear-gradient(145deg,#0b1a2d,#07101e 75%),linear-gradient(120deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#651fff,#f500d4,#ff1744);
+  background-origin:border-box;
+  background-clip:padding-box,border-box;
+  animation:hadi-box-rgb 9s linear infinite;
+}
+html.admin-area .product-card:hover {
+  border-color:transparent;
+  box-shadow:0 0 18px #27c8ff88,inset 0 0 18px #087fff22;
+  transform:translateY(-2px);
+}
