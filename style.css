@@ -225,3 +225,31 @@ html.admin-area body::after { right:0; animation-delay:-3.5s,-2.5s; }
   html.admin-area body::before,
   html.admin-area body::after { width:4px; }
 }
+
+
+/* Matching animated rainbow RGB lights across the top and bottom edges */
+html.admin-area .shell::before,
+html.admin-area .shell::after {
+  content:"";
+  position:fixed;
+  z-index:30;
+  left:0;
+  right:0;
+  height:7px;
+  pointer-events:none;
+  background:linear-gradient(90deg,#ff1744 0%,#ff9100 16%,#ffee00 32%,#00e676 48%,#00b0ff 64%,#651fff 82%,#f500d4 100%);
+  background-size:220% 100%;
+  box-shadow:0 0 12px #00c8ff99,0 0 28px #a000ff66;
+  animation:hadi-rainbow-horizontal 7s linear infinite;
+}
+html.admin-area .shell::before { top:0; }
+html.admin-area .shell::after { bottom:0; animation-delay:-3.5s; }
+@keyframes hadi-rainbow-horizontal {
+  0% { background-position:0 0; filter:hue-rotate(0deg); opacity:.72; }
+  50% { background-position:100% 0; filter:hue-rotate(180deg); opacity:1; }
+  100% { background-position:200% 0; filter:hue-rotate(360deg); opacity:.72; }
+}
+@media(max-width:650px) {
+  html.admin-area .shell::before,
+  html.admin-area .shell::after { height:4px; }
+}
