@@ -193,3 +193,35 @@ body:has(#publicReviews) .review-entry small{color:#7fa8cf}
   body:has(#reviewForm) .review-card,
   body:has(#publicReviews) .review-card{border-radius:18px}
 }
+
+
+/* Animated rainbow RGB side lights for the admin POS only */
+@keyframes hadi-rainbow-flow {
+  0% { filter:hue-rotate(0deg); opacity:.72; }
+  50% { filter:hue-rotate(180deg); opacity:1; }
+  100% { filter:hue-rotate(360deg); opacity:.72; }
+}
+html.admin-area body::before,
+html.admin-area body::after {
+  content:"";
+  position:fixed;
+  z-index:30;
+  top:0;
+  bottom:0;
+  width:7px;
+  pointer-events:none;
+  background:linear-gradient(180deg,#ff1744 0%,#ff9100 16%,#ffee00 32%,#00e676 48%,#00b0ff 64%,#651fff 82%,#f500d4 100%);
+  background-size:100% 220%;
+  box-shadow:0 0 12px #00c8ff99,0 0 28px #a000ff66;
+  animation:hadi-rainbow-flow 7s linear infinite, hadi-rainbow-drift 5s ease-in-out infinite alternate;
+}
+html.admin-area body::before { left:0; }
+html.admin-area body::after { right:0; animation-delay:-3.5s,-2.5s; }
+@keyframes hadi-rainbow-drift {
+  from { background-position:0 0; }
+  to { background-position:0 100%; }
+}
+@media(max-width:650px) {
+  html.admin-area body::before,
+  html.admin-area body::after { width:4px; }
+}
