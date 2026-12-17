@@ -1,8 +1,48 @@
 const KEY='moh-pos-fresh-v1';
 const blank=()=>({products:[],suppliers:[],stock:[],sales:[],returns:[],book:[],nextBill:1,nextSku:10001});
 let db=load(),cart=[];
+let cloudSyncReady=false,cloudSaveTimer=null,cloudWriteQueue=Promise.resolve();
 function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return blank()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll();scheduleCloudSave()}
+function scheduleCloudSave(){
+  if(!cloudSyncReady||!window.posSupabase)return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(()=>{
+    cloudWriteQueue=cloudWriteQueue.then(async()=>{
+      const {error}=await window.posSupabase.from('pos_cloud_data').upsert({id:'main',data:db,updated_at:new Date().toISOString()},{onConflict:'id'});
+      if(error)toast('Cloud save failed: '+error.message);
+      else localStorage.setItem('moh-pos-cloud-last-sync',new Date().toISOString());
+    }).catch(error=>toast('Cloud save failed: '+(error.message||'Please check internet')));
+  },700);
+}
+async function initCloudSync(){
+  if(!window.posSupabase||cloudSyncReady)return;
+  const {data,error}=await window.posSupabase.from('pos_cloud_data').select('data,updated_at').eq('id','main').maybeSingle();
+  if(error){toast('Cloud load failed: '+error.message);return}
+  const cloudData=data?.data?{...blank(),...data.data}:null;
+  const localHasData=['products','suppliers','stock','sales','returns','book'].some(k=>Array.isArray(db[k])&&db[k].length>0);
+  if(!cloudData){
+    const {error:uploadError}=await window.posSupabase.from('pos_cloud_data').upsert({id:'main',data:db,updated_at:new Date().toISOString()},{onConflict:'id'});
+    if(uploadError){toast('First cloud save failed: '+uploadError.message);return}
+  }else{
+    const different=JSON.stringify(db)!==JSON.stringify(cloudData);
+    if(localHasData&&different){
+      const useCloud=window.confirm('Cloud data already exists.\n\nPress OK to load cloud data onto this computer.\nPress Cancel to upload this computer data and replace the cloud copy.');
+      if(useCloud)db=cloudData;
+      else{
+        const {error:uploadError}=await window.posSupabase.from('pos_cloud_data').upsert({id:'main',data:db,updated_at:new Date().toISOString()},{onConflict:'id'});
+        if(uploadError){toast('Cloud upload failed: '+uploadError.message);return}
+      }
+    }else db=cloudData;
+  }
+  localStorage.setItem(KEY,JSON.stringify(db));
+  localStorage.setItem('moh-pos-cloud-last-sync',new Date().toISOString());
+  cloudSyncReady=true;
+  renderAll();
+  const status=document.querySelector('.side-foot');
+  if(status)status.innerHTML='<span class="dot"></span> Cloud POS connected';
+  toast('Cloud connected. POS data is synced.');
+}
 const money=n=>'Rs. '+Number(n||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
@@ -80,3 +120,5 @@ document.getElementById('bookForm').onsubmit=e=>{e.preventDefault();db.book.unsh
 function renderBook(){let inc=db.book.filter(x=>x.type==='Cash In').reduce((a,x)=>a+x.amount,0),out=db.book.filter(x=>x.type==='Cash Out').reduce((a,x)=>a+x.amount,0);document.getElementById('cashSummary').innerHTML='<span>Total Cash In</span><b>'+money(inc)+'</b><span>Total Cash Out</span><b>'+money(out)+'</b><span>Net Cashbook Balance</span><b>'+money(inc-out)+'</b>';document.getElementById('bookHistory').innerHTML=table(['Date','Type','Description','Amount'],db.book.map(x=>[new Date(x.date).toLocaleString(),esc(x.type),esc(x.desc),money(x.amount)]))}
 function renderAll(){renderProducts();renderStock();renderHistory();renderReturns();renderReport();renderBook();renderCart()}
 renderAll();
+if(window.posSupabase)initCloudSync();
+else window.addEventListener('pos-cloud-ready',initCloudSync,{once:true});
