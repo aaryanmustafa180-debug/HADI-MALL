@@ -335,3 +335,32 @@ html.admin-area #nav .nav:hover,
 html.admin-area #nav .nav.active {
   background-image:linear-gradient(145deg,#103d70,#061426 72%),linear-gradient(120deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#651fff,#f500d4,#ff1744);
 }
+
+/* Customer review pages — RGB edge lighting only; keep backgrounds and card fills fixed. */
+body:has(.review-shell) .review-card{
+  border:1px solid #168cff;
+  animation:reviewRgbGlow 7s linear infinite;
+}
+body:has(.review-shell) .review-brand{
+  color:#35c6ff;
+  text-shadow:0 0 8px #087fff,0 0 18px #087fff88;
+}
+body:has(.review-shell) .review-card .primary,
+body:has(.review-shell) .review-back{
+  border:1px solid #168cff;
+  box-shadow:0 0 10px #087fff66;
+  transition:box-shadow .2s,border-color .2s;
+}
+body:has(.review-shell) .review-card .primary:hover,
+body:has(.review-shell) .review-back:hover{
+  border-color:#35c6ff;
+  box-shadow:0 0 18px #087fffcc,0 0 28px #00d9ff66;
+}
+@keyframes reviewRgbGlow{
+  0%,100%{box-shadow:0 0 8px #087fff55,0 0 18px #087fff22}
+  33%{box-shadow:0 0 10px #00d9ff88,0 0 24px #00d9ff33}
+  66%{box-shadow:0 0 10px #9b4dff88,0 0 24px #9b4dff33}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(.review-shell) .review-card{animation:none}
+}
