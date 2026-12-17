@@ -3,20 +3,20 @@
 <body><main class="review-shell"><section class="review-card"><div class="review-brand">🛍 MALL OF HADI</div><h1>Admin Login</h1><p class="review-muted">Secure Admin Access · Great finds, great prices</p><form id="loginForm" class="stack"><label>Admin username<input id="username" type="text" autocomplete="username" required placeholder="Enter username" value=""></label><label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Password"></label><button class="primary" id="loginButton" type="submit">Sign in</button></form><p id="loginStatus" class="hint" role="status"></p><a class="secondary" href="../index.html">Back to Store</a></section></main>
 <script>
 const SUPABASE_URL='https://xvstkjwortwsxuwmcnzw.supabase.co';
-const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4';
+const SUPABASE_KEY='sb_publishable_4ZiQsI0r5hvKnsC9eBCFYg_nwmSyD4L';
 const ADMIN_USERNAME='hadi';
 const ADMIN_EMAIL='aaryanmustafa180@gmail.com';
 const authDb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'hadi-mall-admin-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const status=document.getElementById('loginStatus'),form=document.getElementById('loginForm'),button=document.getElementById('loginButton');
 async function verify(){
  try{
-  const {data,error:sessionError}=await authDb.auth.getSession();
+  const {data:{session},error:sessionError}=await authDb.auth.getSession();
   if(sessionError)throw sessionError;
-  if(!data.session)return false;
+  if(!session)return false;
   status.textContent='Checking admin permission...';
   const {data:isAdmin,error}=await authDb.rpc('is_admin');
   if(error)throw new Error('Admin permission check failed: '+error.message);
-  if(isAdmin!==true){await authDb.auth.signOut();status.textContent='This account is not authorized as an admin. Please check the admin permission in Supabase.';return false;}
+  if(isAdmin!==true){await authDb.auth.signOut();status.textContent='This account is not authorized as an admin.';return false;}
   status.textContent='Login successful. Opening admin...';
   location.replace('index.html');
   return true;
@@ -24,9 +24,7 @@ async function verify(){
 }
 verify();
 form.addEventListener('submit',async e=>{
- e.preventDefault();
- button.disabled=true;
- status.textContent='Signing in...';
+ e.preventDefault();button.disabled=true;status.textContent='Signing in...';
  try{
   const username=document.getElementById('username').value.trim().toLowerCase();
   if(username!==ADMIN_USERNAME){status.textContent='Incorrect admin username.';return;}
