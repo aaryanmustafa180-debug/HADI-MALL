@@ -78,8 +78,11 @@ document.getElementById('clearBill').onclick=()=>{cart=[];renderCart()};
 function printSale(s){
   const lines=s.items.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+x.qty+'</td><td>'+money(x.sale*x.qty)+'</td></tr>').join('');
   const qr='https://api.qrserver.com/v1/create-qr-code/?size=110x110&data='+encodeURIComponent(location.origin+location.pathname.replace(/[^/]*$/,'')+'review.html?review='+s.bill);
-  const w=window.open('','_blank','width=420,height=720');
-  if(!w){toast('Allow pop-ups to print receipt');return}
+  const frame=document.createElement('iframe');
+  frame.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;';
+  document.body.appendChild(frame);
+  const w=frame.contentWindow;
+  w.document.open();
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(s.bill)}</title><style>
 *{box-sizing:border-box}
 @page{size:80mm auto;margin:4mm}
@@ -108,6 +111,8 @@ tbody td:nth-child(2){text-align:center;width:30px}
 @media print{body{padding:0}.receipt{border:1px solid #222;box-shadow:none;margin:0 auto}}
 </style></head><body><div class="receipt"><div class="receipt-brand"><div class="receipt-mark">H</div><h2>MALL OF HADI</h2></div><p class="receipt-tag">GREAT FINDS, GREAT PRICES</p><p class="receipt-contact">03159548192</p><div class="receipt-meta"><p><b>Bill:</b> ${esc(s.bill)}</p><p><b>Date:</b> ${esc(new Date(s.date).toLocaleString())}</p><p><b>Customer:</b> ${esc(s.customer||'Walk-in')}</p><p><b>Phone:</b> ${esc(s.phone||'-')}</p></div><table><thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead><tbody>${lines}</tbody></table><p class="total">TOTAL: ${money(s.total)}</p><p class="payment">Payment: ${esc(s.payment)}</p><div class="qr"><img src="${qr}"><p>Share your review</p></div><p class="thanks">THANK YOU FOR SHOPPING!</p><p class="receipt-foot">Please visit us again · MALL OF HADI</p></div><script>window.onload=()=>window.print()<\/script></body></html>`);
   w.document.close();
+  w.addEventListener('afterprint',()=>frame.remove(),{once:true});
+  setTimeout(()=>{if(frame.isConnected)frame.remove()},60000);
 }
 document.getElementById('completeSale').onclick=()=>{if(!cart.length)return toast('Bill is empty');for(let c of cart){let p=db.products.find(x=>x.id===c.id);if(!p||p.stock<c.qty)return toast('Stock changed. Check bill again')}let s={bill:nextBill(),date:new Date().toISOString(),customer:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),payment:document.getElementById('paymentMethod').value,items:cart.map(x=>({...x,cost:db.products.find(p=>p.id===x.id)?.cost||0})),total:cart.reduce((n,x)=>n+x.sale*x.qty,0)};s.items.forEach(x=>db.products.find(p=>p.id===x.id).stock-=x.qty);db.sales.unshift(s);db.nextBill++;cart=[];save();renderCart();document.getElementById('customerName').value='';document.getElementById('customerPhone').value='';printSale(s);toast('Sale saved and stock updated')};
 function productQr(p){const url='https://api.qrserver.com/v1/create-qr-code/?size=260x260&data='+encodeURIComponent(p.barcode);const w=window.open('','_blank','width=360,height=460');if(!w)return toast('Allow pop-ups to show product QR');w.document.write('<html><head><title>Product QR</title><style>body{font:16px Arial;text-align:center;padding:24px}img{width:240px;height:240px}h2{margin:8px}</style></head><body><h2>MALL OF HADI</h2><b>'+esc(p.name)+'</b><p>'+esc(p.barcode)+'</p><img src="'+url+'"><p>Scan to identify product</p><script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close()}
