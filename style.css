@@ -364,3 +364,32 @@ body:has(.review-shell) .review-back:hover{
 @media(prefers-reduced-motion:reduce){
   body:has(.review-shell) .review-card{animation:none}
 }
+
+/* Stronger visible RGB lighting for customer review pages */
+body:has(.review-shell) .review-card{
+  border:2px solid #00d9ff;
+  animation:reviewRgbVisible 4s linear infinite;
+}
+body:has(.review-shell) .review-card .primary,
+body:has(.review-shell) .review-back{
+  border:2px solid #00d9ff;
+  animation:reviewButtonRgb 4s linear infinite;
+}
+@keyframes reviewRgbVisible{
+  0%{border-color:#ff1744;box-shadow:0 0 12px #ff1744,0 0 28px #ff174488}
+  25%{border-color:#ffee00;box-shadow:0 0 12px #ffee00,0 0 28px #ffee0088}
+  50%{border-color:#00e676;box-shadow:0 0 12px #00e676,0 0 28px #00e67688}
+  75%{border-color:#00b0ff;box-shadow:0 0 12px #00b0ff,0 0 28px #00b0ff88}
+  100%{border-color:#ff1744;box-shadow:0 0 12px #ff1744,0 0 28px #ff174488}
+}
+@keyframes reviewButtonRgb{
+  0%,100%{border-color:#ff1744;box-shadow:0 0 10px #ff1744}
+  25%{border-color:#ffee00;box-shadow:0 0 10px #ffee00}
+  50%{border-color:#00e676;box-shadow:0 0 10px #00e676}
+  75%{border-color:#00b0ff;box-shadow:0 0 10px #00b0ff}
+}
+@media(prefers-reduced-motion:reduce){
+  body:has(.review-shell) .review-card,
+  body:has(.review-shell) .review-card .primary,
+  body:has(.review-shell) .review-back{animation:none}
+}
