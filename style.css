@@ -278,3 +278,19 @@ html.admin-area .product-card:hover {
   box-shadow:0 0 18px #27c8ff88,inset 0 0 18px #087fff22;
   transform:translateY(-2px);
 }
+
+
+/* Animated rainbow RGB borders for the main dashboard menu tiles */
+html.admin-area #nav .nav {
+  border:1.5px solid transparent;
+  background-image:linear-gradient(145deg,#0a203a,#030914 70%),linear-gradient(120deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#651fff,#f500d4,#ff1744);
+  background-origin:border-box;
+  background-clip:padding-box,border-box;
+  animation:hadi-box-rgb 9s linear infinite;
+}
+html.admin-area #nav .nav:hover,
+html.admin-area #nav .nav.active {
+  border-color:transparent;
+  background-image:linear-gradient(145deg,#103d70,#061426 72%),linear-gradient(120deg,#ff1744,#ff9100,#ffee00,#00e676,#00b0ff,#651fff,#f500d4,#ff1744);
+  box-shadow:0 0 20px #087fff66,0 0 16px #00e67644;
+}
